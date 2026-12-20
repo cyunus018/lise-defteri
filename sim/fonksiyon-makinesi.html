@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonksiyon Makinesi</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#2B55C9;--acc-soft:#E8EEFC;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap}
+.badge small{font-weight:600;font-size:11px;color:var(--ink2)}
+.badge.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#E9EDF6;border-radius:14px;padding:3px;margin:12px 0 14px}
+.seg button{border:0;background:transparent;padding:10px 2px;border-radius:11px;font:600 13px var(--ff);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(27,42,74,.12)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(27,42,74,.05),0 4px 14px rgba(27,42,74,.04);border:1px solid var(--line);margin-bottom:12px}
+.grid2{display:block}
+.muted{color:var(--ink2);font-size:13px;line-height:1.45}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font:700 16px var(--ff);min-height:48px;cursor:pointer;width:100%;transition:transform .15s,opacity .2s;margin-top:12px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.plot{width:100%;max-width:440px;display:block;margin:0 auto;touch-action:pan-y}
+.mach{width:100%;max-width:400px;display:block;margin:2px auto 0}
+.gl{stroke:#E3E8F2;stroke-width:1}
+.ax{stroke:#8E9AB3;stroke-width:1.5}
+.tk{font:600 10px var(--ff);fill:#5D6B85}
+.tk.b{font-size:12px;fill:#1B2A4A;font-style:italic}
+.ml{font:700 11px var(--ff);fill:#5D6B85}
+.mr{font:800 17px var(--ff);fill:#fff}
+.mc{font:600 10px var(--ff);fill:#fff;opacity:.85}
+.mb{font:800 13px var(--ff)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.p{width:10px;height:10px;border:0;border-radius:50%;background:#F5B700}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB}
+.dots i.cur{background:var(--acc)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.tn{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.4px}
+.q{font-size:16px;font-weight:650;line-height:1.4;margin:4px 0 8px}
+.eq{font-size:22px;font-weight:800;text-align:center;margin:10px 0 10px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.ctrl{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-bottom:10px}
+.ctrl .lab{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);font-weight:600}
+.ctrl .lab b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.ctrl button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 20px var(--ff);color:var(--acc);cursor:pointer}
+.ctrl button:disabled{opacity:.5;cursor:default}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);touch-action:pan-y}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.opts.col{grid-template-columns:1fr}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;font:650 15px var(--ff);color:var(--ink);cursor:pointer;min-height:48px;transition:border-color .2s,background .2s}
+.chip:disabled{cursor:default;opacity:.55}
+.chip.ok{border-color:var(--ok);background:#E6F6EC;color:#14653A;opacity:1}
+.chip.no{border-color:var(--bad);background:#FBEAEA;color:#9B2C2C;opacity:1}
+.inps{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin:6px 0 2px}
+.chip.inp{padding:0;min-height:44px;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;background:#FFF8DC;border-color:#EFD27A}
+.chip.inp:disabled{opacity:.4}
+.hint{font-size:12.5px;color:var(--ink2);text-align:center;margin:8px 0 0;font-weight:600}
+.fb{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#E6F6EC;color:#14653A}
+.fb.bad{background:#FBEAEA;color:#9B2C2C}
+.fb.tip{background:#FFF6D6;color:#6B5200}
+.info{background:var(--acc-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#1E3F9A;margin-bottom:10px}
+.ro{text-align:center;font-weight:700;font-size:15px;min-height:24px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.ro.ok{color:var(--ok)}.ro.bad{color:var(--bad)}.ro.warn{color:#8A6500}
+.tbl{width:100%;border-collapse:collapse;margin:6px 0 12px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.tbl td,.tbl th{border:1px solid var(--line);padding:7px 1px;text-align:center;font-size:15px;font-weight:700}
+.tbl th{background:#F1F4FA;color:var(--ink);font-size:13px;width:56px;line-height:1.1}
+.tbl th small{display:block;font-size:10px;color:var(--ink2);font-weight:600}
+.tbl td.new{background:var(--acc-soft);color:var(--acc)}
+.tbl td.ok{color:var(--ok)}
+.tbl td.no{color:var(--bad);background:#FBEAEA}
+.empty{text-align:center;color:var(--ink2);font-size:13px;border:1.5px dashed var(--line);border-radius:12px;padding:14px;margin:6px 0 12px}
+.pair{display:flex;align-items:stretch;gap:6px;margin-top:6px}
+.pill{flex:1;background:#F1F4FA;border-radius:14px;padding:8px 6px;text-align:center;min-width:0}
+.pill span{display:block;font-size:12px;color:var(--ink2);font-weight:600}
+.pill b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.pill em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--acc);margin-top:2px}
+.pill em.hid{visibility:hidden}
+.arr{align-self:center;color:var(--ink2);font-weight:800}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.sum{text-align:center;max-width:460px;margin:0 auto}
+.sum .big{font-size:44px;font-weight:800;color:var(--acc);letter-spacing:-1px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf i{position:absolute;left:50%;top:38%;width:10px;height:10px;border-radius:3px;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:tst 1.4s forwards;white-space:nowrap}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(min-width:700px){.seg button{font-size:15px}}
+@media(min-width:900px){
+ .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+ .g3{display:grid;grid-template-columns:1.1fr 1fr;grid-template-areas:"a b" "c b";column-gap:14px;align-items:start}
+ .g3>.A{grid-area:a}.g3>.B{grid-area:b}.g3>.C{grid-area:c}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>Fonksiyon Makinesi</h1><div class="sub">Girdi → kural → çıktı</div></div>
+  <div class="badge" id="badge" aria-label="Puan"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="#F5B700"/></svg><b id="sc">0</b><small id="stk"></small></div>
+ </header>
+ <nav class="seg" id="seg">
+  <button data-k="mak" class="on">Makine</button>
+  <button data-k="giz">Gizli kural</button>
+  <button data-k="deg">Değişkenler</button>
+  <button data-k="tan" title="Tanım kümesi ve görüntü kümesi">Tanım</button>
+ </nav>
+ <main id="view"></main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const ACC='#2B55C9',OK='#1E9E5A',BAD='#D64545',YEL='#F5B700',TGT='#E0A400';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.__busy=0;
+
+/* ---------- sayı ve kural yazımı ---------- */
+const F=n=>{let r=Math.round(n*100)/100;if(Object.is(r,-0))r=0;return r.toString().replace('.',',').replace('-','−')};
+function rule(a,b){
+  if(a===0)return F(b);
+  let s=a===1?'x':a===-1?'−x':F(a)+'x';
+  if(b>0)s+=' + '+F(b);else if(b<0)s+=' − '+F(-b);
+  return s;
+}
+const fx=(nm,a,b)=>nm+'(x) = '+rule(a,b);
+const ival=(l,r)=>'['+F(l)+',\u00A0'+F(r)+']'; // aralık satır sonunda bölünmesin
+const par=v=>v<0?'('+F(v)+')':F(v);
+const calc=(a,b,x)=>`${F(a)} · ${par(x)}${b?(b<0?' − ':' + ')+F(Math.abs(b)):''} = ${F(a*x+b)}`;
+const range=(l,r)=>Array.from({length:r-l+1},(_,i)=>l+i);
+function nice(lo,hi){
+  lo=Math.min(lo,0);hi=Math.max(hi,0);
+  const sp=Math.max(hi-lo,4),s=[1,2,5,10,20,50].find(s=>sp/s<=8)||100;
+  return [Math.floor(lo/s)*s,Math.ceil(hi/s)*s,s];
+}
+
+/* ---------- puan ---------- */
+let score=0,streak=0;
+function award(ok){
+  if(ok){score+=10;streak++;burst();if(streak%3===0){score+=5;toast('3 doğru üst üste! +5')}}
+  else streak=0;
+  $('#sc').textContent=score;
+  $('#stk').textContent=streak>1?streak+' seri':'';
+  const b=$('#badge');b.classList.remove('bump');void b.offsetWidth;if(ok)b.classList.add('bump');
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function burst(){
+  const c=document.createElement('div');c.className='conf';
+  const cols=[ACC,'#F5B700',OK,'#7C9BEA'];
+  for(let i=0;i<14;i++){const e=document.createElement('i');const an=Math.PI*2*i/14;
+    e.style.background=cols[i%4];e.style.setProperty('--dx',Math.cos(an)*(90+i%3*30)+'px');e.style.setProperty('--dy',Math.sin(an)*(90+i%3*30)+'px');e.style.setProperty('--r',(i*47)+'deg');c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1050);
+}
+
+/* ---------- makine çizimi ve animasyonu ---------- */
+function MACH(el,c){ // c: {txt, cap, gate, out}
+  el.innerHTML=`
+  <text x="50" y="13" class="ml" text-anchor="middle">girdi · x</text>
+  <path d="M50 62V93H100" fill="none" stroke="#DCE2EE" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M238 98L298 144" fill="none" stroke="#DCE2EE" stroke-width="22" stroke-linecap="round"/>
+  <polygon points="12,22 88,22 62,66 38,66" fill="#E8EEFC" stroke="${ACC}" stroke-width="2" stroke-linejoin="round"/>
+  ${c.gate?`<text id="gate" x="170" y="44" class="ml" text-anchor="middle" fill="${ACC}" style="fill:${ACC}">${c.gate}</text>`:''}
+  <rect id="box" x="96" y="54" width="148" height="76" rx="16" fill="${ACC}"/>
+  ${[[108,66],[232,66],[108,118],[232,118]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff" opacity=".45"/>`).join('')}
+  <text id="mtx" x="170" y="96" class="mr" text-anchor="middle">${c.txt}</text>
+  <text x="170" y="115" class="mc" text-anchor="middle">${c.cap||'cebirsel temsil'}</text>
+  <text x="300" y="185" class="ml" text-anchor="middle">çıktı · ${c.out||'f(x)'}</text>
+  <g id="balls"></g>`;
+}
+function feed(svg,x,y,ok=true){
+  window.__busy++;
+  return new Promise(res=>{
+    const g=svg.querySelector('#balls'),box=svg.querySelector('#box'),gate=svg.querySelector('#gate');
+    g.innerHTML='';
+    const ns='http://www.w3.org/2000/svg';
+    const mk=(v,fill,col)=>{const e=document.createElementNS(ns,'g');e.innerHTML=`<circle r="17" fill="${fill}" stroke="#fff" stroke-width="2"/><text y="4.5" text-anchor="middle" class="mb" fill="${col}">${F(v)}</text>`;g.appendChild(e);return e};
+    const set=(e,X,Y,s,o)=>{e.setAttribute('transform',`translate(${X} ${Y}) scale(${s})`);e.setAttribute('opacity',o)};
+    const L=(a,b,t)=>a+(b-a)*t;
+    const bi=mk(x,YEL,'#1B2A4A');set(bi,50,40,1,1);
+    let bo=null;const D=RM?150:1150,t0=performance.now();
+    function step(now){
+      const t=Math.min(1,(now-t0)/D);
+      if(ok){
+        if(t<.3){const u=t/.3;set(bi,50,L(40,93,u*u),1,1)}
+        else if(t<.48){const u=(t-.3)/.18;set(bi,L(50,104,u),93,L(1,.5,u),1-u)}
+        else set(bi,104,93,.5,0);
+        box.setAttribute('fill',t>.44&&t<.68?'#5B80E6':ACC);
+        if(t>=.62){if(!bo)bo=mk(y,OK,'#fff');const u=Math.min(1,(t-.62)/.38),e=1-(1-u)*(1-u);set(bo,L(240,300,e),L(98,148,e),L(.5,1,e),1)}
+      }else{
+        if(t<.4){const u=t/.4;set(bi,50,L(40,70,u*u),1,1)}
+        else{const u=(t-.4)/.6;bi.querySelector('circle').setAttribute('fill',BAD);bi.querySelector('text').setAttribute('fill','#fff');set(bi,50,L(70,40,u),1,1-u*.55)}
+        if(gate)gate.style.fill=t>.3&&t<.95?BAD:ACC;
+      }
+      if(t<1)requestAnimationFrame(step);else{window.__busy--;res()}
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- grafik ---------- */
+function P(el,c){
+  const xl=c.xl||'x',yl=c.yl||'y',lx=xl.length>=5; // uzun eksen adı alta yazılır
+  const W=340,H=250,L=36,R=14,T=20,B=lx?36:22;
+  const [x0,x1,xs]=c.xw,[y0,y1,ys]=c.yw;
+  const px=v=>L+(W-L-R)*(v-x0)/(x1-x0),py=v=>T+(H-T-B)*(y1-v)/(y1-y0);
+  const ax=py(0),ay=px(0),cid='cp-'+el.id;
+  let h=`<defs><clipPath id="${cid}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs>`;
+  for(let i=0;x0+i*xs<=x1+1e-9;i++){const v=x0+i*xs,z=Math.abs(v)<1e-9;
+    h+=`<line x1="${px(v)}" y1="${T}" x2="${px(v)}" y2="${H-B}" class="${z?'ax':'gl'}"/>`;
+    if(!z)h+=`<text x="${px(v)}" y="${ax+14}" class="tk" text-anchor="middle">${F(v)}</text>`}
+  for(let i=0;y0+i*ys<=y1+1e-9;i++){const v=y0+i*ys,z=Math.abs(v)<1e-9;
+    h+=`<line x1="${L}" y1="${py(v)}" x2="${W-R}" y2="${py(v)}" class="${z?'ax':'gl'}"/>`;
+    if(!z)h+=`<text x="${ay-5}" y="${py(v)+3.5}" class="tk" text-anchor="end">${F(v)}</text>`}
+  h+=`<text x="${ay-5}" y="${ax+14}" class="tk" text-anchor="end">0</text>`;
+  h+=(lx?`<text x="${(L+W-R)/2}" y="${H-3}" class="tk" text-anchor="middle">${xl}</text>`:`<text x="${W-R}" y="${ax-6}" class="tk b" text-anchor="end">${xl}</text>`)+`<text x="${ay+6}" y="${T-7}" class="tk${yl.length<5?' b':''}">${yl}</text>`;
+  if(c.xb){const [l,r]=c.xb;h+=`<line x1="${px(l)}" y1="${ax}" x2="${px(r)}" y2="${ax}" stroke="${ACC}" stroke-width="9" stroke-linecap="round" opacity=".3"/>`+[l,r].map(v=>`<circle cx="${px(v)}" cy="${ax}" r="4.5" fill="${ACC}"/>`).join('')}
+  if(c.yb){const [l,r]=c.yb;h+=`<line x1="${ay}" y1="${py(l)}" x2="${ay}" y2="${py(r)}" stroke="${OK}" stroke-width="9" stroke-linecap="round" opacity=".3"/>`+[l,r].map(v=>`<circle cx="${ay}" cy="${py(v)}" r="4.5" fill="${OK}"/>`).join('')}
+  h+=`<g clip-path="url(#${cid})">`;
+  for(const l of c.lines||[]){const d=l.dom||[x0,x1];
+    h+=`<line x1="${px(d[0])}" y1="${py(l.a*d[0]+l.b)}" x2="${px(d[1])}" y2="${py(l.a*d[1]+l.b)}" stroke="${l.color}" stroke-width="${l.w||3}" stroke-dasharray="${l.dash||''}" stroke-linecap="round" opacity="${l.op||1}"/>`}
+  h+='</g>';
+  for(const l of c.lines||[])if(l.dom&&l.ends)for(const x of l.dom)h+=`<circle cx="${px(x)}" cy="${py(l.a*x+l.b)}" r="4.5" fill="${l.color}"/>`;
+  for(const p of c.proj||[])h+=`<path d="M${px(p[0])} ${ax}V${py(p[1])}H${ay}" fill="none" stroke="${TGT}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  for(const v of c.ym||[])h+=`<line x1="${ay-7}" y1="${py(v)}" x2="${ay+7}" y2="${py(v)}" stroke="${TGT}" stroke-width="3" stroke-linecap="round"/>`;
+  for(const p of c.pts||[]){const hi=c.hi!=null&&p[0]===c.hi;
+    h+=`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="${hi?7:5.5}" fill="${YEL}" stroke="${hi?ACC:'#fff'}" stroke-width="${hi?2.5:1.5}"/>`}
+  el.innerHTML=h;
+}
+
+/* ---------- tablo ---------- */
+function TB(pts,nm,mine,hi){
+  if(!pts.length)return '<div class="empty">Henüz girdi yok. Makineye bir sayı at.</div>';
+  const s=[...pts].sort((p,q)=>p[0]-q[0]),cl=p=>p[0]===hi?' class="new"':'';
+  let h=`<table class="tbl"><tr><th>x<small>girdi</small></th>${s.map(p=>`<td${cl(p)}>${F(p[0])}</td>`).join('')}</tr>`+
+        `<tr><th>${nm}(x)<small>çıktı</small></th>${s.map(p=>`<td${cl(p)}>${F(p[1])}</td>`).join('')}</tr>`;
+  if(mine)h+=`<tr><th>senin<small>kuralın</small></th>${s.map(p=>{const v=mine.a*p[0]+mine.b;return `<td class="${v===p[1]?'ok':'no'}">${F(v)}</td>`}).join('')}</tr>`;
+  return h+'</table>';
+}
+function addPt(st,x,y){st.pts=st.pts.filter(p=>p[0]!==x);st.pts.push([x,y]);st.last=x}
+
+/* ---------- görevler ---------- */
+// 1. Makine: çıktıyı tahmin et / girdiyi bul / sıralı ikili
+const K0={a:2,b:1};
+const T1=[
+ {a:2,b:1,ty:'out',x:4,ov:[8,9,7,10]},
+ {a:3,b:-2,ty:'out',x:-1,ov:[-5,-1,1,-3]},
+ {a:-1,b:4,ty:'out',x:6,ov:[2,10,-2,-6]},
+ {a:2,b:1,ty:'in',y:11,ov:[5,6,22,4]},
+ {a:.5,b:1,ty:'in',y:3,ov:[4,2,1,5]},
+ {a:-2,b:3,ty:'pt',ov:[[1,1],[2,1],[0,-3],[-1,1]]}
+];
+for(const t of T1){
+  const R=fx('f',t.a,t.b);
+  if(t.ty==='out'){t.q=`${R} makinesine ${F(t.x)} atılırsa hangi sayı çıkar?`;t.av=t.a*t.x+t.b;t.run=t.x;
+    t.o=t.ov.map(F);t.ex=`f(${F(t.x)}) = ${calc(t.a,t.b,t.x)}`;}
+  if(t.ty==='in'){t.q=`${R} makinesinden ${F(t.y)} çıktı. Makineye hangi sayı atılmıştı?`;t.av=(t.y-t.b)/t.a;t.run=t.av;
+    t.o=t.ov.map(F);t.ex=`Bu kez çıktı belli, girdi aranıyor: ${rule(t.a,t.b)} = ${F(t.y)} ise ${rule(t.a,0)} = ${F(t.y-t.b)}, x = ${F(t.av)}.`;}
+  if(t.ty==='pt'){t.q=`Hangi sıralı ikili (girdi, çıktı) ${R} makinesine aittir?`;
+    t.o=t.ov.map(p=>'('+F(p[0])+', '+F(p[1])+')');
+    const good=t.ov.filter(p=>t.a*p[0]+t.b===p[1]);t.av=good.length===1?good[0]:null;t.run=t.av?t.av[0]:0;
+    t.ex=t.av?`f(${F(t.av[0])}) = ${calc(t.a,t.b,t.av[0])}. Diğer ikililerde girdiye kural uygulanınca ikinci sayı çıkmıyor.`:'';}
+  t.c=t.ty==='pt'?t.ov.indexOf(t.av):t.ov.findIndex(v=>Math.abs(v-t.av)<1e-9);
+  const n=t.ty==='pt'?(t.av?1:0):t.ov.filter(v=>Math.abs(v-t.av)<1e-9).length;
+  if(n!==1||t.c<0)console.error('Cevap doğrulaması başarısız (Makine): '+t.q);
+}
+// 2. Gizli kural: [a, b]
+const T2=[[2,3],[-1,2],[3,-1],[1,-4],[-2,5],[0,3]];
+// 3. Değişkenler
+const SC={
+ fen:{id:'fen',nm:'f',a:15,b:0,xmax:10,xn:'Zaman',xu:'sn.',yn:'Yükseklik',yu:'cm',xl:'Zaman (sn.)',yl:'Yükseklik (cm)',
+   txt:'Deniz seviyesinden bırakılan bir dilek feneri sabit hızla yükseliyor: her saniyede 15 cm.'},
+ mum:{id:'mum',nm:'g',a:-3,b:24,xmax:8,xn:'Zaman',xu:'sa.',yn:'Mumun boyu',yu:'cm',xl:'Zaman (sa.)',yl:'Mumun boyu (cm)',
+   txt:'24 cm boyundaki bir mum yakılıyor. Mum her saatte 3 cm kısalıyor ve 8 saatte tamamen eriyor.'},
+ fot:{id:'fot',nm:'h',a:2,b:10,xmax:20,xn:'Sayfa sayısı',xu:'',yn:'Ücret',yu:'TL',xl:'Sayfa sayısı',yl:'Ücret (TL)',
+   txt:'Bir kırtasiye fotokopi için 10 TL sabit hizmet ücreti alıyor, her sayfa için de 2 TL ekliyor.'}
+};
+const T3=[
+ {m:SC.fen,q:'Bu ilişkide bağımsız değişken hangisidir?',col:1,o:['Yükseklik (cm)','Zaman (sn.)','Saniyedeki yükselme (15 cm)'],ans:t=>t.m.xl,
+  ex:'Zamanı sen seçiyorsun (kaydırıcı); yükseklik zamana bağlı olarak değişiyor. Zaman bağımsız, yükseklik bağımlı değişkendir.'},
+ {m:SC.fen,q:'Yüksekliği zamana bağlı olarak veren f fonksiyonunun cebirsel temsili hangisidir?',o:[fx('f',15,0),fx('f',1,15),fx('f',0,15),fx('f',10,0)],ans:t=>fx('f',t.m.a,t.m.b),
+  ex:'Başlangıçta yükseklik 0; her saniye 15 cm eklenir. x saniyede yükseklik 15 · x cm olur.'},
+ {m:SC.mum,q:'Bu ilişkide bağımlı değişken hangisidir?',col:1,o:['Zaman (sa.)','Mumun boyu (cm)','Saatteki kısalma (3 cm)'],ans:t=>t.m.yl,
+  ex:'Mumun boyu geçen zamana bağlı olarak değişir; bu yüzden bağımlı değişkendir. Zaman bağımsız değişkendir.'},
+ {m:SC.mum,q:'Mumun boyunu zamana bağlı olarak veren g fonksiyonunun cebirsel temsili hangisidir?',o:[fx('g',3,24),fx('g',-3,24),fx('g',24,-3),fx('g',-24,3)],ans:t=>fx('g',t.m.a,t.m.b),
+  ex:'Başlangıçta boy 24 cm; her saat 3 cm azalır. x saatte boy 24 − 3x, yani −3x + 24 cm olur.'},
+ {m:SC.fot,q:'Ücreti sayfa sayısına bağlı olarak veren h fonksiyonunun cebirsel temsili hangisidir?',o:[fx('h',2,10),fx('h',10,2),fx('h',12,0),fx('h',2,0)],ans:t=>fx('h',t.m.a,t.m.b),
+  ex:'10 TL her durumda ödenir; her sayfa 2 TL ekler. x sayfa için ücret 2x + 10 TL olur.'},
+ {m:SC.fot,q:'40 TL ödeyen biri kaç sayfa fotokopi çektirmiştir?',o:['15','20','25','30'],ans:t=>F((40-t.m.b)/t.m.a),
+  ex:'h(x) = 40 ise 2x + 10 = 40, 2x = 30, x = 15. Burada çıktı verilmiş, girdi bulunmuştur.'}
+];
+// 4. Tanım kümesi ve görüntü kümesi
+const T4=[
+ {nm:'f',a:2,b:1,dom:[0,5],k:'img',ov:[[0,5],[1,11],[0,11],[2,10]]},
+ {nm:'g',a:1,b:2,dom:[-2,4],k:'out',ov:[-2,0,4,5]},
+ {nm:'h',a:-1,b:4,dom:[-1,3],k:'img',ov:[[-1,3],[1,5],[3,5],[-5,-1]]},
+ {nm:'k',a:2,b:4,dom:[0,6],k:'img',ctx:'Sabit hızla uzadığı kabul edilen bir fidanın boyu ölçülmeye başlandığında 4 cm’dir ve fidan her hafta 2 cm uzar. 6 hafta boyunca fidanın boyu (cm) k(x) = 2x + 4 ile modelleniyor (x: hafta).',ov:[[0,6],[4,16],[2,16],[0,16]]},
+ {nm:'m',a:3,b:-2,img:[1,10],k:'dom',ov:[[1,10],[1,4],[3,12],[-1,8]]},
+ {nm:'n',a:.5,b:1,dom:[-2,4],k:'img',ov:[[-2,4],[0,3],[-1,3],[0,5]]}
+];
+for(const t of T4){
+  const R=fx(t.nm,t.a,t.b);
+  if(t.k==='dom'){const d=t.img.map(v=>(v-t.b)/t.a);t.dom=[Math.min(...d),Math.max(...d)]}
+  const e=t.dom.map(x=>t.a*x+t.b);
+  if(!t.img)t.img=[Math.min(...e),Math.max(...e)];
+  if(t.k==='img'){
+    t.q=(t.ctx?t.ctx+' Tanım kümesi '+ival(...t.dom)+'.':`${R} fonksiyonunun tanım kümesi ${ival(...t.dom)}.`)+' Görüntü kümesi hangisidir?';
+    t.o=t.ov.map(p=>ival(...p));t.ans=ival(...t.img);
+    t.ex=`${t.nm}(${F(t.dom[0])}) = ${F(e[0])} ve ${t.nm}(${F(t.dom[1])}) = ${F(e[1])}. Girdiler ${ival(...t.dom)} aralığında değişirken çıktılar bu iki değer arasındaki tüm değerleri alır: ${t.ans}.`+(t.a<0?' Fonksiyon azalan olduğu için küçük değer sağ uçtan gelir.':'');
+  }
+  if(t.k==='out'){
+    t.q=`${R} makinesinin tanım kümesi ${ival(...t.dom)}. Hangi sayı bu makineye girdi olarak atılamaz?`;
+    t.o=t.ov.map(F);const out=t.ov.filter(v=>v<t.dom[0]||v>t.dom[1]);t.ans=out.length===1?F(out[0]):'?';
+    t.ex=`${t.ans}, ${ival(...t.dom)} aralığında değil. Tanım kümesinin dışındaki bir sayı makineye girdi olamaz.`;
+  }
+  if(t.k==='dom'){
+    t.q=`${R} makinesinden yalnızca ${ival(...t.img)} aralığındaki çıktıların gelmesi isteniyor. Görüntü kümesi ${ival(...t.img)} ise tanım kümesi hangisidir?`;
+    t.o=t.ov.map(p=>ival(...p));t.ans=ival(...t.dom);
+    t.ex=`${rule(t.a,t.b)} = ${F(t.img[0])} ise x = ${F(t.dom[0])}; ${rule(t.a,t.b)} = ${F(t.img[1])} ise x = ${F(t.dom[1])}. Tanım kümesi ${t.ans}.`;
+  }
+  t.c=t.o.indexOf(t.ans);
+  if(t.o.filter(o=>o===t.ans).length!==1)console.error('Cevap doğrulaması başarısız (Tanım): '+t.q);
+}
+for(const t of T3){t.c=t.o.indexOf(t.ans(t));if(t.o.filter(o=>o===t.ans(t)).length!==1)console.error('Cevap doğrulaması başarısız (Değişkenler): '+t.q)}
+window.__T={T1,T2,T3,T4};
+
+/* ---------- ortak parçalar ---------- */
+const N={mak:T1.length,giz:T2.length,deg:T3.length,tan:T4.length};
+const fresh=k=>({i:0,res:[],pts:[],last:null,ans:false,pick:null,a:0,b:0,x:0,wrong:false,done:false,go:k!=='mak',seen:[]});
+const S={mak:fresh('mak'),giz:fresh('giz'),deg:fresh('deg'),tan:fresh('tan')};
+let cur='mak';
+const dots=k=>'<div class="dots">'+Array.from({length:N[k]},(_,j)=>`<i class="${j<S[k].res.length?(S[k].res[j]?'ok':'no'):j===S[k].i?'cur':''}"></i>`).join('')+'</div>';
+function ctrl(id,lab,min,max,step,v){
+  return `<div class="ctrl"><div class="lab"><span>${lab}</span><b id="${id}v">${F(v)}</b></div><button data-d="-1" data-for="${id}" aria-label="${id} azalt">−</button><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${id}"><button data-d="1" data-for="${id}" aria-label="${id} artır">+</button></div>`;
+}
+function bindCtrl(on){
+  view.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',on));
+  view.querySelectorAll('.ctrl button').forEach(b=>b.addEventListener('click',()=>{
+    const r=$('#'+b.dataset.for);r.value=Math.min(+r.max,Math.max(+r.min,+r.value+b.dataset.d*r.step));on();
+  }));
+}
+function summary(k){
+  const st=S[k],ok=st.res.filter(Boolean).length;
+  view.innerHTML=`<div class="card sum"><div class="muted">İlk denemede doğru</div><div class="big">${ok} / ${N[k]}</div><p class="muted">${ok===N[k]?'Hepsi doğru. Bu bölüm tamam.':'Yanlış yaptığın görevleri bir kez daha dene; makineye girdi atarak düşün.'}</p><button class="btn ghost" id="again">Bölümü baştan başlat</button></div>`;
+  $('#again').onclick=()=>{S[k]=fresh(k);S[k].go=true;render()};
+}
+function next(k){const o=S[k];S[k]=Object.assign(fresh(k),{i:o.i+1,res:o.res,go:true});render()}
+const inpsHTML=xs=>`<div class="inps" id="inps">${xs.map(x=>`<button class="chip inp" data-x="${x}" aria-label="Girdi ${F(x)}">${F(x)}</button>`).join('')}</div>`;
+function nextBtn(k,host){
+  const n=document.createElement('button');n.className='btn';n.id='nx';n.textContent=S[k].i+1<N[k]?'Sıradaki görev':'Bölüm özeti';n.onclick=()=>next(k);
+  host.appendChild(n);
+}
+function markOpts(t,j){
+  view.querySelectorAll('.opts .chip').forEach((c,i)=>{c.disabled=true;if(i===t.c)c.classList.add('ok');else if(i===j)c.classList.add('no')});
+}
+
+/* ---------- 1. Makine ---------- */
+const XS1=range(-2,3),XW1=nice(-3,7);
+let lock=false;
+function vMak(){
+  const st=S.mak;if(st.i>=N.mak)return summary('mak');
+  const kes=!st.go,t=kes?K0:T1[st.i];
+  view.innerHTML=`<div class="grid2"><div class="card">
+   ${kes?`<div class="tn">Keşif</div><p class="q">Makineye bir sayı at. Sayı içeri girer, kural uygulanır ve sonuç çıkar. Tablo ve grafik aynı anda dolar.</p>`
+        :`${dots('mak')}<div class="tn">Görev ${st.i+1} / ${N.mak}</div><p class="q">${t.q}</p>`}
+   <svg id="m" class="mach" viewBox="0 0 340 192" role="img" aria-label="Fonksiyon makinesi"></svg>
+   ${kes?'':`<div class="opts">${t.o.map((o,j)=>`<button class="chip opt" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div>`}
+   <div id="inw"${kes||st.ans?'':' hidden'}><div class="hint" id="ih"></div>${inpsHTML(XS1)}</div>
+   <div id="nxw"></div>
+  </div>
+  <div class="card"><div class="tn">Tablo</div><div id="tb"></div><div class="tn">Grafik</div><svg id="g" class="plot" viewBox="0 0 340 250" role="img" aria-label="Grafik"></svg>
+   <div class="legend"><span><i class="p"></i>sıralı ikili (girdi, çıktı)</span></div><p class="muted" id="gn" style="text-align:center;margin:6px 0 0"></p></div></div>`;
+  const svg=$('#m');
+  MACH(svg,{txt:fx('f',t.a,t.b)});
+  const yw=nice(Math.min(t.a*XW1[0]+t.b,t.a*XW1[1]+t.b),Math.max(t.a*XW1[0]+t.b,t.a*XW1[1]+t.b));
+  const draw=()=>{
+    $('#tb').innerHTML=TB(st.pts,'f',null,st.last);
+    P($('#g'),{xw:XW1,yw,pts:st.pts,hi:st.last,xl:'x',yl:'f(x)',lines:st.pts.length>=3?[{a:t.a,b:t.b,color:ACC,dash:'6 5',w:2,op:.6}]:[]});
+    $('#gn').textContent=st.pts.length>=3?'Noktalar aynı doğru üzerinde: f doğrusal bir fonksiyondur.':st.pts.length?'Her girdi–çıktı çifti grafikte bir nokta olur.':'';
+    if(kes){
+      $('#ih').textContent=`Bir sayıya dokun · farklı girdi: ${Math.min(3,st.seen.length)} / 3`;
+      if(st.seen.length>=3&&!$('#go')){const b=document.createElement('button');b.className='btn';b.id='go';b.textContent='Görevlere başla';b.onclick=()=>{st.go=true;st.pts=[];st.last=null;render()};$('#nxw').appendChild(b)}
+    }else $('#ih').textContent='Başka girdiler de dene; tablo ve grafik dolsun.';
+  };
+  draw();
+  view.querySelectorAll('.inp').forEach(b=>b.onclick=async()=>{
+    if(lock)return;lock=true;
+    const x=+b.dataset.x,y=t.a*x+t.b;
+    await feed(svg,x,y);lock=false;
+    if(!svg.isConnected)return;
+    addPt(st,x,y);if(kes&&!st.seen.includes(x))st.seen.push(x);draw();
+  });
+  if(kes)return;
+  const showFb=(ok)=>{const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=(ok?'Doğru. ':'Doğru cevap: <b>'+t.o[t.c]+'</b>. ')+t.ex};
+  if(st.ans){markOpts(t,st.pick);showFb(st.pick===t.c);nextBtn('mak',$('#nxw'));return}
+  view.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
+    if(st.ans||lock)return;
+    const j=+b.dataset.j,ok=j===t.c;st.ans=true;st.pick=j;
+    st.res.push(ok);award(ok);markOpts(t,j);showFb(ok);
+    lock=true;const x=t.run,y=t.a*x+t.b;await feed(svg,x,y);lock=false;
+    if(!svg.isConnected)return;
+    addPt(st,x,y);draw();$('#inw').hidden=false;nextBtn('mak',$('#nxw'));
+  });
+}
+
+/* ---------- 2. Gizli kural ---------- */
+const XS2=range(-2,3),XW2=nice(-3,5),YW2=nice(-12,14);
+function vGiz(){
+  const st=S.giz;if(st.i>=N.giz)return summary('giz');
+  const [ta,tb]=T2[st.i];
+  view.innerHTML=`<div class="grid2"><div class="card">${dots('giz')}<div class="tn">Görev ${st.i+1} / ${N.giz}</div>
+   <p class="q">Makinenin kuralı gizli. Girdiler at, çıktılara bak ve cebirsel temsili bul.</p>
+   <svg id="m" class="mach" viewBox="0 0 340 192" role="img" aria-label="Gizli kurallı makine"></svg>
+   ${inpsHTML(XS2)}
+   <div class="eq">f(x) = <span id="eq"></span></div>
+   ${ctrl('a','a · x’in katsayısı',-5,5,1,st.a)}${ctrl('b','b · sabit terim',-9,9,1,st.b)}
+   <button class="btn" id="chk"></button><div id="fb"></div></div>
+   <div class="card"><div class="tn">Tablo</div><div id="tb"></div><div class="tn">Grafik</div><svg id="g" class="plot" viewBox="0 0 340 250" role="img" aria-label="Grafik"></svg><div class="legend" id="lg"></div></div></div>`;
+  const svg=$('#m');
+  MACH(svg,{txt:st.done?fx('f',ta,tb):'f(x) = ?',cap:st.done?'gizli kural bulundu':'gizli kural'});
+  const btn=$('#chk');
+  const setBtn=()=>{
+    if(st.done){btn.disabled=false;btn.textContent=st.i+1<N.giz?'Sıradaki görev':'Bölüm özeti'}
+    else if(st.pts.length<2){btn.disabled=true;btn.textContent='Önce en az 2 girdi dene'}
+    else{btn.disabled=false;btn.textContent='Kontrol et'}
+  };
+  const draw=()=>{
+    st.a=+$('#a').value;st.b=+$('#b').value;
+    $('#av').textContent=F(st.a);$('#bv').textContent=F(st.b);$('#eq').textContent=rule(st.a,st.b);
+    $('#tb').innerHTML=TB(st.pts,'f',st.wrong&&!st.done?{a:st.a,b:st.b}:null,st.last);
+    const lines=[];
+    if(st.wrong&&!st.done)lines.push({a:st.a,b:st.b,color:BAD,dash:'6 5',w:2.5});
+    if(st.done)lines.push({a:ta,b:tb,color:ACC,w:3});
+    P($('#g'),{xw:XW2,yw:YW2,pts:st.pts,hi:st.last,xl:'x',yl:'f(x)',lines});
+    $('#lg').innerHTML='<span><i class="p"></i>makinenin çıktıları</span>'+(st.wrong&&!st.done?`<span><i class="d" style="border-color:${BAD}"></i>senin kuralın</span>`:'')+(st.done?`<span><i style="border-color:${ACC}"></i>gizli kural</span>`:'');
+    setBtn();
+  };
+  bindCtrl(draw);draw();
+  if(st.done){view.querySelectorAll('.ctrl input,.ctrl button').forEach(e=>e.disabled=true);const fb=$('#fb');fb.className='fb ok';fb.textContent='Gizli kural: '+fx('f',ta,tb)}
+  view.querySelectorAll('.inp').forEach(b=>b.onclick=async()=>{
+    if(lock)return;lock=true;
+    const x=+b.dataset.x,y=ta*x+tb;
+    await feed(svg,x,y);lock=false;
+    if(!svg.isConnected)return;
+    addPt(st,x,y);draw();
+  });
+  btn.onclick=()=>{
+    if(st.done)return next('giz');
+    const okA=st.a===ta,okB=st.b===tb,ok=okA&&okB,first=st.res.length===st.i;
+    if(first){st.res.push(ok);award(ok)}
+    const fb=$('#fb');
+    if(ok){
+      st.done=true;
+      fb.className='fb ok';
+      fb.textContent=(first?'Doğru. ':'Şimdi oldu. ')+'Gizli kural: '+fx('f',ta,tb)+'.'+(ta===0?' Her girdide çıktı aynı: bu bir sabit fonksiyondur.':' Grafikteki noktalar bu doğrunun üzerinde.');
+      MACH(svg,{txt:fx('f',ta,tb),cap:'gizli kural bulundu'});
+      view.querySelectorAll('.ctrl input,.ctrl button').forEach(e=>e.disabled=true);
+      draw();
+    }else{
+      st.wrong=true;
+      const has0=st.pts.some(p=>p[0]===0);
+      fb.className='fb tip';
+      fb.textContent=!okB?(has0?`b’ye bak: x = 0 girdisinde makine ${F(tb)} verdi. f(0) = a · 0 + b = b olduğundan 0 girdisinin çıktısı b’dir.`:'b’yi bulmak için makineye 0 at: f(0) = a · 0 + b = b olur.')
+        :'b doğru. Girdi 1 artınca çıktı kaç artıyor ya da azalıyor? Bu değişim a’dır. Kırmızı hücreler senin kuralının farklı çıktı verdiği yerler.';
+      const g=$('#g');g.classList.remove('shake');void g.getBoundingClientRect();g.classList.add('shake');
+      draw();
+    }
+  };
+}
+
+/* ---------- 3. Değişkenler ---------- */
+function SCN(el,m,x){
+  const y=m.a*x+m.b;
+  let h=`<rect x="0" y="0" width="340" height="210" rx="14" fill="#F1F5FD"/>`;
+  const ruler=(bot,top,max,st,unit)=>{let r=`<line x1="44" y1="${bot}" x2="44" y2="${top}" stroke="#8E9AB3" stroke-width="1.5"/>`;
+    for(let v=0;v<=max;v+=st){const yy=bot-(bot-top)*v/max;r+=`<line x1="38" y1="${yy}" x2="50" y2="${yy}" stroke="#8E9AB3" stroke-width="1.5"/><text x="34" y="${yy+3.5}" class="tk" text-anchor="end">${v}</text>`}
+    return r+`<text x="44" y="${top-8}" class="tk" text-anchor="middle">${unit}</text>`};
+  if(m.id==='fen'){
+    const bot=182,top=50,b=bot-(bot-top)*y/150;
+    h+=`<path d="M0 ${bot} q20 -7 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V198 Q340 210 326 210 H14 Q0 210 0 198Z" fill="#BFD3F5"/>`;
+    h+=ruler(bot,top,150,30,'cm');
+    h+=`<line x1="52" y1="${b}" x2="170" y2="${b}" stroke="${TGT}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    h+=`<circle cx="190" cy="${b-18}" r="30" fill="#FFE08A" opacity=".45"/><polygon points="178,${b} 202,${b} 211,${b-36} 169,${b-36}" fill="#F59E42" stroke="#D9791F" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="190" cy="${b-5}" rx="4" ry="6" fill="#FFF3B0"/>`;
+  }else if(m.id==='mum'){
+    const bot=186,top=50,k=(bot-top)/24,ht=y*k,tp=bot-ht;
+    h+=ruler(bot,top,24,6,'cm');
+    h+=`<line x1="52" y1="${tp}" x2="158" y2="${tp}" stroke="${TGT}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    h+=`<ellipse cx="180" cy="${bot+4}" rx="44" ry="7" fill="#D5DCEB"/>`;
+    if(ht>0)h+=`<rect x="162" y="${tp}" width="36" height="${ht}" rx="3" fill="#FBF3DF" stroke="#E2D3AE" stroke-width="1.5"/>`;
+    if(y>0)h+=`<line x1="180" y1="${tp}" x2="180" y2="${tp-7}" stroke="#1B2A4A" stroke-width="2"/><path d="M180 ${tp-27} C188 ${tp-17} 187 ${tp-8} 180 ${tp-7} C173 ${tp-8} 172 ${tp-17} 180 ${tp-27}Z" fill="#F59E42"/>`;
+    else h+=`<text x="180" y="${bot-10}" class="ml" text-anchor="middle">mum eridi</text>`;
+  }else{
+    h+=`<rect x="34" y="78" width="140" height="96" rx="12" fill="#DCE3F0" stroke="#C3CDE0" stroke-width="1.5"/><rect x="44" y="66" width="120" height="16" rx="5" fill="#C9D3E6"/>`;
+    h+=`<rect x="54" y="96" width="100" height="34" rx="8" fill="#1B2A4A"/><text x="104" y="119" text-anchor="middle" style="font:800 17px var(--ff);fill:#7CE0A8">${F(y)} TL</text>`;
+    h+=`<rect x="174" y="150" width="34" height="8" rx="2" fill="#C3CDE0"/>`;
+    for(let i=0;i<x;i++)h+=`<rect x="226" y="${174-4*(i+1)}" width="74" height="3.4" rx="1" fill="#fff" stroke="#C9D2E3" stroke-width=".8"/>`;
+    h+=`<line x1="214" y1="176" x2="312" y2="176" stroke="#8E9AB3" stroke-width="1.5"/><text x="263" y="194" class="ml" text-anchor="middle">${F(x)} sayfa</text>`;
+  }
+  el.innerHTML=h;
+}
+function vDeg(){
+  const st=S.deg;if(st.i>=N.deg)return summary('deg');
+  const t=T3[st.i],m=t.m;
+  const prev=st.i>0&&T3[st.i-1].m===m;
+  view.innerHTML=`<div class="g3"><div class="card A"><div class="info">${m.txt}</div>
+    <svg id="sc0" class="plot" viewBox="0 0 340 210" role="img" aria-label="Durum çizimi"></svg>
+    ${ctrl('x','Kaydır · '+m.xl,0,m.xmax,1,st.x)}
+    <div class="pair"><div class="pill"><span>${m.xn}</span><b id="pxv"></b><em class="${prev||st.ans?'':'hid'}" id="e1">bağımsız değişken · x</em></div><div class="arr">→</div>
+    <div class="pill"><span>${m.yn}</span><b id="pyv"></b><em class="${prev||st.ans?'':'hid'}" id="e2">bağımlı değişken · ${m.nm}(x)</em></div></div></div>
+   <div class="card B">${dots('deg')}<div class="tn">Görev ${st.i+1} / ${N.deg}</div><p class="q">${t.q}</p>
+    <div class="opts${t.col?' col':''}">${t.o.map((o,j)=>`<button class="chip opt" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div><div id="nxw"></div></div>
+   <div class="card C"><div class="tn">Grafik temsili</div><svg id="g" class="plot" viewBox="0 0 340 250" role="img" aria-label="Grafik"></svg></div></div>`;
+  const xw=nice(0,m.xmax),ys=[m.b,m.a*m.xmax+m.b],yw=nice(Math.min(...ys),Math.max(...ys));
+  const draw=()=>{
+    st.x=+$('#x').value;const y=m.a*st.x+m.b;
+    $('#xv').textContent=F(st.x);
+    $('#pxv').textContent=F(st.x)+(m.xu?' '+m.xu:'');$('#pyv').textContent=F(y)+' '+m.yu;
+    SCN($('#sc0'),m,st.x);
+    P($('#g'),{xw,yw,xl:m.xl,yl:m.yl,lines:[{a:m.a,b:m.b,dom:[0,m.xmax],color:ACC,ends:1}],pts:[[st.x,y]],hi:st.x,proj:[[st.x,y]]});
+  };
+  bindCtrl(draw);draw();
+  const showFb=ok=>{const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=(ok?'Doğru. ':'Doğru cevap: <b>'+t.o[t.c]+'</b>. ')+t.ex;$('#e1').classList.remove('hid');$('#e2').classList.remove('hid')};
+  if(st.ans){markOpts(t,st.pick);showFb(st.pick===t.c);nextBtn('deg',$('#nxw'));return}
+  view.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(st.ans)return;
+    const j=+b.dataset.j,ok=j===t.c;st.ans=true;st.pick=j;
+    st.res.push(ok);award(ok);markOpts(t,j);showFb(ok);nextBtn('deg',$('#nxw'));
+  });
+}
+
+/* ---------- 4. Tanım kümesi ve görüntü kümesi ---------- */
+function vTan(){
+  const st=S.tan;if(st.i>=N.tan)return summary('tan');
+  const t=T4[st.i];
+  const xs=range(Math.floor(t.dom[0])-1,Math.ceil(t.dom[1])+1);
+  const pre=t.k==='dom'&&!st.ans; // tanım kümesi soruluyor: henüz gizli
+  view.innerHTML=`<div class="grid2"><div class="card">${dots('tan')}<div class="tn">Görev ${st.i+1} / ${N.tan}</div><p class="q">${t.q}</p>
+   <svg id="m" class="mach" viewBox="0 0 340 192" role="img" aria-label="Fonksiyon makinesi"></svg>
+   <div class="hint">Makineye girdi at</div>${inpsHTML(xs)}<div class="ro" id="ro"></div>
+   <div class="opts">${t.o.map((o,j)=>`<button class="chip opt" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div><div id="nxw"></div></div>
+   <div class="card"><div class="tn">Grafik temsili</div><svg id="g" class="plot" viewBox="0 0 340 250" role="img" aria-label="Grafik"></svg>
+   <div class="legend"><span><i style="border-color:${ACC};opacity:.5;border-top-width:6px"></i>tanım kümesi (x ekseni)</span><span><i style="border-color:${OK};opacity:.5;border-top-width:6px"></i>görüntü kümesi (y ekseni)</span></div></div></div>`;
+  const svg=$('#m');
+  const mach=()=>MACH(svg,{txt:fx(t.nm,t.a,t.b),gate:(t.k==='dom'&&!st.ans)?'görüntü kümesi '+ival(...t.img):'tanım kümesi '+ival(...t.dom),out:t.nm+'(x)'});
+  mach();
+  const xw=nice(xs[0],xs[xs.length-1]);
+  const yr=(t.k==='dom'?[xs[0],xs[xs.length-1]]:t.dom).map(x=>t.a*x+t.b);
+  const yw=nice(Math.min(...yr),Math.max(...yr));
+  const draw=()=>{
+    const done=st.ans,pre=t.k==='dom'&&!done;
+    const c={xw,yw,xl:'x',yl:t.nm+'(x)',pts:st.pts,hi:st.last,ym:st.pts.map(p=>p[1])};
+    if(done){c.xb=t.dom;c.yb=t.img;c.lines=[{a:t.a,b:t.b,dom:t.dom,color:ACC,ends:1}];c.proj=t.dom.map(x=>[x,t.a*x+t.b])}
+    else if(pre)c.yb=t.img;else c.xb=t.dom;
+    P($('#g'),c);
+  };
+  draw();
+  const ro=$('#ro');
+  view.querySelectorAll('.inp').forEach(b=>b.onclick=async()=>{
+    if(lock)return;
+    const x=+b.dataset.x,y=t.a*x+t.b,pre=t.k==='dom'&&!st.ans;
+    const inD=x>=t.dom[0]-1e-9&&x<=t.dom[1]+1e-9;
+    lock=true;
+    if(!inD&&!pre){
+      ro.className='ro bad';ro.textContent=`${F(x)} tanım kümesinde değil; makine bu girdiyi kabul etmez.`;
+      await feed(svg,x,y,false);lock=false;return;
+    }
+    await feed(svg,x,y);lock=false;
+    if(!svg.isConnected)return;
+    addPt(st,x,y);draw();
+    const inI=y>=t.img[0]-1e-9&&y<=t.img[1]+1e-9;
+    if(pre){ro.className='ro '+(inI?'ok':'warn');ro.textContent=`${t.nm}(${F(x)}) = ${F(y)} · `+(inI?'istenen aralıkta':'istenen aralığın dışında')}
+    else{ro.className='ro ok';ro.textContent=`${t.nm}(${F(x)}) = ${F(y)}`}
+  });
+  const showFb=ok=>{const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=(ok?'Doğru. ':'Doğru cevap: <b>'+t.o[t.c]+'</b>. ')+t.ex};
+  if(st.ans){markOpts(t,st.pick);showFb(st.pick===t.c);nextBtn('tan',$('#nxw'));return}
+  view.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(st.ans)return;
+    const j=+b.dataset.j,ok=j===t.c;st.ans=true;st.pick=j;
+    st.res.push(ok);award(ok);markOpts(t,j);showFb(ok);mach();draw();nextBtn('tan',$('#nxw'));
+  });
+}
+
+function render(){lock=false;({mak:vMak,giz:vGiz,deg:vDeg,tan:vTan})[cur]()}
+$('#seg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cur=b.dataset.k;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render();
+});
+render();
+</script>
+</body>
+</html>

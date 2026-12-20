@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbital Atölyesi</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#C2410C;--acc-soft:#FCEBE2;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap}
+.badge small{font-weight:600;font-size:11px;color:var(--ink2)}
+.badge.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#E9EDF6;border-radius:14px;padding:3px;margin:12px 0 14px}
+.seg button{border:0;background:transparent;padding:10px 2px;border-radius:11px;font:600 13px var(--ff);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(27,42,74,.12)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(27,42,74,.05),0 4px 14px rgba(27,42,74,.04);border:1px solid var(--line);margin-bottom:12px}
+.grid2{display:block}
+.muted{color:var(--ink2);font-size:13px;line-height:1.45}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font:700 16px var(--ff);min-height:48px;cursor:pointer;width:100%;transition:transform .15s,opacity .2s;margin-top:12px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB}
+.dots i.cur{background:var(--acc)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.tn{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.4px}
+.q{font-size:16px;font-weight:650;line-height:1.4;margin:4px 0 12px}
+.facts{border-top:1px solid var(--line);margin-top:12px}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rr:last-child{border:0}
+.rr span{color:var(--ink2);white-space:nowrap}
+.rr b{text-align:right}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opts.col{grid-template-columns:1fr}
+.opts4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.opts5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 6px;font:650 15px var(--ff);color:var(--ink);cursor:pointer;min-height:48px;transition:border-color .2s,background .2s}
+.chip:disabled{cursor:default;opacity:.55}
+.chip.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);opacity:1}
+.chip.ok{border-color:var(--ok);background:#E6F6EC;color:#14653A;opacity:1}
+.chip.no{border-color:var(--bad);background:#FBEAEA;color:#9B2C2C;opacity:1}
+.fb{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#E6F6EC;color:#14653A}
+.fb.bad{background:#FBEAEA;color:#9B2C2C}
+.fb.tip{background:#FFF6D6;color:#6B5200}
+.info{background:var(--acc-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#7A2A06;margin-bottom:12px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.sum{text-align:center;max-width:460px;margin:0 auto}
+.sum .big{font-size:44px;font-weight:800;color:var(--acc);letter-spacing:-1px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf i{position:absolute;left:50%;top:38%;width:10px;height:10px;border-radius:3px;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:tst 1.4s forwards;white-space:nowrap}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+sup{font-size:.62em;line-height:0}
+sub{font-size:.62em;line-height:0}
+/* orbital merdiveni */
+.lad{display:flex;gap:6px}
+.eax{display:flex;flex-direction:column;align-items:center;width:18px;flex:none;color:#8E9AB3}
+.eax b{font-size:16px;line-height:1}
+.eax i{flex:1;border-left:2px solid #C9D2E3;margin:2px 0}
+.eax span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 11px var(--ff);letter-spacing:.5px;margin-bottom:6px}
+.lvs{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lv{display:flex;align-items:center;gap:8px}
+.lk{width:28px;flex:none;font:700 14px var(--ff);color:var(--ink2);text-align:right}
+.bx{display:flex;gap:5px}
+.ob{width:44px;height:44px;flex:none;border:2px solid #C9D2E3;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;gap:1px;font:800 21px var(--ff);color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation}
+.ob i{font-style:normal;line-height:1}
+.ob.f{border-color:var(--acc)}
+.ob.pre{border-color:#D5DCEB;color:#9AA5BC;background:#F6F8FC}
+.ob:disabled{cursor:default}
+.ob.sm{width:32px;height:32px;font-size:16px;border-radius:8px;cursor:default}
+.sch{display:flex;flex-wrap:wrap;gap:10px 12px;justify-content:center;align-items:flex-end;margin:6px 0 4px}
+.sg{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sg .bx{gap:3px}
+.sg small{font:700 12px var(--ff);color:var(--ink2)}
+.core{font:700 14px var(--ff);color:var(--ink2);background:#F1F4FA;border-radius:8px;padding:7px 9px;margin-bottom:20px}
+.ph{border:1.5px dashed #C9D2E3;border-radius:14px;padding:16px;text-align:center;color:var(--ink2);font-size:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.25fr;gap:6px;margin-top:12px}
+.tools.t2{grid-template-columns:1fr 1fr}
+.tool{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 14px var(--ff);color:var(--ink);cursor:pointer;padding:0 4px}
+.tool.big{font-size:22px}
+.tool.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tool:disabled{opacity:.5;cursor:default}
+.lab2{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 6px}
+.bld{min-height:54px;border:1.5px dashed #C9D2E3;border-radius:14px;padding:12px 8px;font:700 19px var(--ff);text-align:center;word-spacing:3px;line-height:1.7}
+.bld .pend{color:var(--acc)}
+.bld .hint{color:#9AA5BC;font-weight:600;font-size:14px}
+.dz{font-size:17px;font-weight:700;text-align:center;margin:2px 0 12px;line-height:1.7}
+.dz .el{color:var(--acc)}
+.pt{width:100%;max-width:460px;display:block;margin:0 auto}
+.pt text{font-family:var(--ff)}
+@media(min-width:700px){.seg button{font-size:15px}}
+@media(min-width:900px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>Orbital Atölyesi</h1><div class="sub">Orbitaller, elektron dizilimi ve periyodik tabloda yer bulma</div></div>
+  <div class="badge" id="badge" aria-label="Puan"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="#F5B700"/></svg><b id="sc">0</b><small id="stk"></small></div>
+ </header>
+ <nav class="seg" id="seg">
+  <button data-k="dol" class="on">Doldur</button>
+  <button data-k="diz">Dizilim</button>
+  <button data-k="yer">Yer bul</button>
+  <button data-k="hat">Hatayı bul</button>
+ </nav>
+ <main id="view"></main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const ACC='#C2410C',OK='#1E9E5A';
+const SYM=['','H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr'];
+
+/* ---------- enerji sırası: Görsel 1.18 elektron dağılımı şeması ---------- */
+const NB={s:1,p:3,d:5,f:7},TS='spdf';
+const SEMA=[[1,'s'],[2,'sp'],[3,'spd'],[4,'spdf'],[5,'spdf'],[6,'spd'],[7,'sp']];
+function enerjiSirasi(){
+  const a=[];for(const [n,ts] of SEMA)for(const t of ts)a.push({n,t,d:n+TS.indexOf(t)});
+  // Şemadaki çapraz oklar: önce alttaki çapraz; aynı çaprazda temel enerji seviyesi küçük olan önce
+  a.sort((x,y)=>x.d-y.d||x.n-y.n);
+  return a.map(o=>o.n+o.t);
+}
+const SIRA=enerjiSirasi();
+if(SIRA.slice(0,13).join(' ')!=='1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f')console.error('Enerji sırası kitaptaki sırayla uyuşmuyor');
+const SUBS=SIRA.slice(0,8).map(k=>({k,n:+k[0],t:k[1],nb:NB[k[1]],cap:2*NB[k[1]]})); // 1s … 4p (Z ≤ 36)
+const SUB=Object.fromEntries(SUBS.map(s=>[s.k,s]));
+
+/* ---------- elektron dizilimi ---------- */
+function aufbau(e){const r=[];for(const s of SUBS){if(e<=0)break;const c=Math.min(s.cap,e);r.push([s.k,c]);e-=c}return r}
+const EXC={24:{'4s':1,'3d':5},29:{'4s':1,'3d':10}}; // kitapta gözlenen dizilimler (s. 64–65)
+function cfg(Z){let r=aufbau(Z);if(EXC[Z])r=r.map(([k,c])=>[k,k in EXC[Z]?EXC[Z][k]:c]);return r}
+const cfgStr=Z=>cfg(Z).map(([k,c])=>k+c).join(' ');
+const fmt=c=>c.map(([k,n])=>`${k}<sup>${n}</sup>`).join(' ');
+const elx=(Z,q)=>`<sub>${Z}</sub>${SYM[Z]}${q?`<sup>${Math.abs(q)>1?Math.abs(q):''}${q>0?'+':'−'}</sup>`:''}`;
+
+/* ---------- periyodik tabloda yer bulma (kitap s. 69) ---------- */
+function pos(c,Z){
+  const per=Math.max(...c.map(([k])=>+k[0]));
+  if(Z===2)return{per:1,grp:'8A',col:18,t:'s',v:2}; // He: s ile biter ama soy gaz olduğundan 8A'da gösterilir (s. 70)
+  const t=c[c.length-1][0][1];
+  if(t==='s'||t==='p'){const v=c.filter(([k])=>+k[0]===per).reduce((a,[,x])=>a+x,0);return{per,grp:v+'A',col:v<=2?v:v+10,t,v}}
+  const v=c.filter(([k])=>k===per+'s'||k===(per-1)+'d').reduce((a,[,x])=>a+x,0);
+  return{per,grp:v<=7?v+'B':v<=10?'8B':v===11?'1B':'2B',col:v,t,v};
+}
+const posOf=Z=>{const p=pos(cfg(Z),Z);return{per:p.per,grp:p.grp,col:p.col}};
+const GA=['1A','2A','3A','4A','5A','6A','7A','8A'],GB=['3B','4B','5B','6B','7B','8B','1B','2B'];
+const gcols=g=>{const n=parseInt(g);return g[g.length-1]==='A'?[n<=2?n:n+10]:g==='8B'?[8,9,10]:[n<=2?n+10:n]};
+
+/* ---------- orbital kutuları ---------- */
+const emptyBox=()=>Object.fromEntries(SUBS.map(s=>[s.k,Array.from({length:s.nb},()=>[])]));
+function fillBox(st,c){for(const [k,n] of c){const nb=SUB[k].nb;for(let i=0;i<n;i++)st[k][i%nb].push(i<nb?1:-1)}return st}
+const cnt=(st,k)=>st[k].reduce((a,b)=>a+b.length,0);
+const total=st=>SUBS.reduce((a,s)=>a+cnt(st,s.k),0);
+const boxCfg=st=>SUBS.filter(s=>cnt(st,s.k)>0).map(s=>[s.k,cnt(st,s.k)]);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Bir orbital şemasındaki kural ihlallerini bulur
+function check(st){
+  const v=[];let open=null;
+  for(const s of SUBS){
+    const b=st[s.k],n=cnt(st,s.k);
+    if(b.some(x=>x.length>2||(x.length===2&&x[0]===x[1])))v.push({r:'pauli',k:s.k});
+    if(n>0&&open)v.push({r:'aufbau',k:s.k,low:open});
+    if(n<s.cap&&!open)open=s.k;
+    const sg=b.filter(x=>x.length===1).map(x=>x[0]);
+    if(b.some(x=>x.length===2)&&b.some(x=>x.length===0))v.push({r:'hund',k:s.k,why:'pair'});
+    else if(new Set(sg).size>1)v.push({r:'hund',k:s.k,why:'dir'});
+  }
+  return v;
+}
+// Yeni bir elektron yerleştirilmeden önce kural denetimi
+function tryPlace(st,k,i,sp){
+  const b=st[k][i];
+  if(b.length>=2)return{r:'pauli',why:'full'};
+  if(b.length===1&&b[0]===sp)return{r:'pauli',why:'same'};
+  for(const s of SUBS){if(s.k===k)break;if(cnt(st,s.k)<s.cap)return{r:'aufbau',k,low:s.k}}
+  if(b.length===1&&st[k].some(x=>x.length===0))return{r:'hund',k,why:'pair'};
+  if(b.length===0){const sg=st[k].filter(x=>x.length===1).map(x=>x[0]);if(sg.some(x=>x!==sp))return{r:'hund',k,why:'dir'}}
+  return null;
+}
+function ruleMsg(v){
+  if(v.r==='pauli')return v.why==='full'?'<b>Pauli dışlama ilkesi:</b> Bir orbitalde en fazla iki elektron bulunabilir. Bu orbital dolu.'
+    :'<b>Pauli dışlama ilkesi:</b> Aynı orbitaldeki iki elektron zıt yönlü olmalı. Ok yönünü değiştir.';
+  if(v.r==='aufbau')return `<b>Aufbau ilkesi:</b> Elektronlar önce düşük enerjili orbitallere yerleşir. ${v.low} dolmadan ${v.k} orbitaline elektron koyamazsın.`;
+  return v.why==='pair'?`<b>Hund kuralı:</b> Eş enerjili orbitallere elektronlar önce birer birer yerleşir. Boş ${v.k} orbitali varken eşleştirme yapma.`
+    :`<b>Hund kuralı:</b> Eş enerjili ${v.k} orbitallerine birer birer yerleşen elektronlar aynı yönlü olur.`;
+}
+const arrows=b=>b.map(x=>`<i>${x>0?'↑':'↓'}</i>`).join('');
+function scheme(st,core){
+  let h='<div class="sch">'+(core?`<div class="core">[${SYM[core]}]</div>`:'');
+  const skip=core?aufbau(core).map(x=>x[0]):[];
+  for(const s of SUBS)if(cnt(st,s.k)>0&&!skip.includes(s.k))
+    h+=`<div class="sg"><div class="bx">${st[s.k].map(b=>`<span class="ob sm">${arrows(b)}</span>`).join('')}</div><small>${s.k}</small></div>`;
+  return h+'</div>';
+}
+function sphere(c){ // küresel simetri: dizilim yarı dolu ya da tam dolu orbitallerle bitiyorsa
+  if(!c.length)return'—';const [k,n]=c[c.length-1],cap=SUB[k].cap;
+  return n===cap?'var (son alt kabuk tam dolu)':n===cap/2?'var (son alt kabuk yarı dolu)':'yok';
+}
+
+/* ---------- görevler ---------- */
+const TD=[ // Doldur
+ {Z:6,q:`${elx(6)} atomunun orbital şemasını oluştur.`,ex:'İki 2p elektronu ayrı orbitallerde ve aynı yönde.'},
+ {Z:7,q:`${elx(7)} atomunun orbital şemasını oluştur.`,ex:'Üç 2p elektronu üç ayrı orbitale aynı yönde yerleşti.'},
+ {Z:8,q:`${elx(8)} atomunun orbital şemasını oluştur.`,ex:'Dördüncü 2p elektronu bir orbitalde zıt yönlü eşleşti.'},
+ {Z:11,q:`${elx(11)} atomunun orbital şemasını oluştur.`,ex:'2p dolduktan sonra 11. elektron 3s orbitaline yerleşti. Valans elektronu 3s’tedir.'},
+ {Z:19,pre:18,q:`${elx(19)} atomunun orbital şemasını tamamla. İlk 18 elektron ([Ar] kısmı) hazır.`,ex:'4s orbitalinin enerjisi 3d’den düşüktür. Bu yüzden 19. elektron 4s’e yerleşir.'},
+ {Z:26,pre:18,q:`${elx(26)} atomunun orbital şemasını tamamla. İlk 18 elektron ([Ar] kısmı) hazır.`,ex:'Önce 4s doldu. 3d’de beş elektron birer birer aynı yönde, altıncısı zıt yönde yerleşti.'}
+];
+for(const t of TD){t.ans=cfg(t.Z);t.preSubs=t.pre?aufbau(t.pre).map(x=>x[0]):[];if(!same(t.ans,aufbau(t.Z)))console.error('Doldur görevi Aufbau ile kurulamaz: '+t.Z)}
+const TZ=[ // Dizilim yaz
+ {Z:8,show:1},{Z:11,show:1},
+ {Z:24,show:1,note:'Cr atomunun beklenen dizilimi 4s<sup>2</sup> 3d<sup>4</sup> ile biter. Gözlenen dizilimde 4s ve 3d orbitalleri yarı doludur; bu dağılım daha kararlıdır (küresel simetri).'},
+ {Z:15},{Z:26},{Z:16,q:-2}
+];
+for(const t of TZ){t.e=t.Z-(t.q||0);t.ans=t.q?aufbau(t.e):cfg(t.Z);
+  t.qt=t.q?`${elx(t.Z,t.q)} iyonunun elektron dizilimini yaz.`:t.show?`Şemadaki ${elx(t.Z)} atomunun elektron dizilimini yaz.`:`${elx(t.Z)} atomunun elektron dizilimini yaz.`;
+  if(t.ans.reduce((a,[,n])=>a+n,0)!==t.e)console.error('Dizilim doğrulaması başarısız: '+t.Z)}
+const TY=[16,20,33,25,28,29].map(Z=>({Z,ans:pos(cfg(Z),Z)})); // Yer bul (s. 68'deki Ca, S, Mn, As dahil)
+const OPT=['Aufbau ilkesi','Pauli dışlama ilkesi','Hund kuralı','Kurallara uyuyor'];
+const RN={aufbau:0,pauli:1,hund:2};
+const TH=[ // Hatayı bul (Etkinlik-1.9 türü örnekler)
+ {Z:2,s:{'1s':['uu']}},
+ {Z:6,s:{'1s':['ud'],'2s':['u'],'2p':['u','u','u']}},
+ {Z:7,s:{'1s':['ud'],'2s':['ud'],'2p':['ud','u','']}},
+ {Z:11,s:{'1s':['ud'],'2s':['ud'],'2p':['ud','ud','u'],'3s':['ud']}},
+ {Z:12,s:{'1s':['ud'],'2s':['ud'],'2p':['ud','ud','ud'],'3s':['uu']}},
+ {Z:25,core:18,s:{'4s':['ud'],'3d':['u','u','u','d','u']}},
+ {Z:26,core:18,s:{'4s':['ud'],'3d':['ud','u','u','u','u']}}
+];
+for(const t of TH){
+  const st=emptyBox();if(t.core)fillBox(st,aufbau(t.core));
+  for(const k in t.s)st[k]=t.s[k].map(x=>[...x].map(ch=>ch==='u'?1:-1));
+  t.st=st;const v=check(st),rs=[...new Set(v.map(x=>x.r))];
+  t.v=v[0]||null;t.c=rs.length?RN[rs[0]]:3;
+  if(rs.length>1||total(st)!==t.Z)console.error('Hatayı bul doğrulaması başarısız: '+t.Z);
+}
+function hatEx(t){
+  const v=t.v;if(!v)return'Elektronlar enerji sırasıyla yerleşmiş; eş enerjili orbitallere önce birer birer aynı yönde, eşleşirken zıt yönde girmiş.';
+  if(v.r==='pauli')return`${v.k} orbitalindeki iki elektron aynı yönlü. Pauli dışlama ilkesine göre bir orbitaldeki iki elektron zıt yönlü olmalıdır.`;
+  if(v.r==='aufbau')return`${v.low} dolmadan daha yüksek enerjili ${v.k} orbitaline elektron yerleştirilmiş. Aufbau ilkesine göre önce düşük enerjili orbitaller dolar.`;
+  return v.why==='pair'?`${v.k} orbitallerinden biri boşken eşleşme yapılmış. Hund kuralına göre eş enerjili orbitallere önce birer birer yerleşilir.`
+    :`${v.k} orbitallerine birer birer yerleşen elektronlar farklı yönlü. Hund kuralına göre aynı yönlü olmalıdır.`;
+}
+window.__T={TD,TZ,TY,TH:TH.map(t=>({Z:t.Z,core:t.core||0,s:t.s,c:t.c})),SIRA:SUBS.map(s=>s.k),cfgStr,posOf};
+
+/* ---------- puan ---------- */
+let score=0,streak=0;
+function award(ok){
+  if(ok){score+=10;streak++;burst();if(streak%3===0){score+=5;toast('3 doğru üst üste! +5')}}
+  else streak=0;
+  $('#sc').textContent=score;
+  $('#stk').textContent=streak>1?streak+' seri':'';
+  const b=$('#badge');b.classList.remove('bump');void b.offsetWidth;if(ok)b.classList.add('bump');
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function burst(){
+  const c=document.createElement('div');c.className='conf';
+  const cols=[ACC,'#F5B700',OK,'#F29A6B'];
+  for(let i=0;i<14;i++){const e=document.createElement('i');const an=Math.PI*2*i/14;
+    e.style.background=cols[i%4];e.style.setProperty('--dx',Math.cos(an)*(90+i%3*30)+'px');e.style.setProperty('--dy',Math.sin(an)*(90+i%3*30)+'px');e.style.setProperty('--r',(i*47)+'deg');c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1050);
+}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake')}
+
+/* ---------- ortak parçalar ---------- */
+const S={dol:{i:0,res:[]},diz:{i:0,res:[]},yer:{i:0,res:[]},hat:{i:0,res:[]}};
+const N={dol:TD.length,diz:TZ.length,yer:TY.length,hat:TH.length};
+let cur='dol';
+const dots=k=>'<div class="dots">'+Array.from({length:N[k]},(_,j)=>`<i class="${j<S[k].res.length?(S[k].res[j]?'ok':'no'):j===S[k].i?'cur':''}"></i>`).join('')+'</div>';
+const head=k=>`${dots(k)}<div class="tn">Görev ${S[k].i+1} / ${N[k]}</div>`;
+function summary(k){
+  const st=S[k],ok=st.res.filter(Boolean).length;
+  view.innerHTML=`<div class="card sum"><div class="muted">İlk denemede doğru</div><div class="big">${ok} / ${N[k]}</div><p class="muted">${ok===N[k]?'Hepsi doğru. Bu bölüm tamam.':'Yanlış yaptığın görevleri bir kez daha dene; kuralları adım adım uygula.'}</p><button class="btn ghost" id="again">Bölümü baştan başlat</button></div>`;
+  $('#again').onclick=()=>{S[k]={i:0,res:[]};render()};
+}
+function next(k){S[k]={i:S[k].i+1,res:S[k].res};render()}
+function firstTry(st,ok){const f=st.res.length===st.i;if(f){st.res.push(ok);award(ok)}return f}
+
+/* ---------- 1. Doldur ---------- */
+function vDol(){
+  const k='dol',st=S[k];if(st.i>=N[k])return summary(k);
+  const t=TD[st.i];
+  if(!st.box){st.box=emptyBox();if(t.pre)fillBox(st.box,aufbau(t.pre));st.hist=[];st.sp=1;st.done=false}
+  view.innerHTML=`<div class="grid2"><div class="card">${head(k)}<p class="q">${t.q}</p>
+    <div class="info" style="margin:0">Ok yönünü seç (↑ ya da ↓), sonra bir orbital kutusuna dokun. Bir kuralı çiğnersen kutu sallanır ve hangi kural olduğu yazılır.</div>
+    <div class="facts" id="facts"></div></div>
+   <div class="card"><div class="lad"><div class="eax"><b>↑</b><i></i><span>Enerji</span></div><div class="lvs" id="lad"></div></div>
+    <div class="tools"><button class="tool big" id="tu" aria-label="Yukarı ok">↑</button><button class="tool big" id="td" aria-label="Aşağı ok">↓</button><button class="tool" id="un">Geri al</button><button class="tool" id="clr">Temizle</button></div>
+    <div id="rule"></div>
+    <button class="btn" id="chk">Kontrol et</button><div id="fb"></div></div></div>`;
+  const draw=()=>{
+    $('#lad').innerHTML=[...SUBS].reverse().map(s=>`<div class="lv"><span class="lk">${s.k}</span><div class="bx">${st.box[s.k].map((b,i)=>
+      `<button class="ob${b.length?' f':''}${t.preSubs.includes(s.k)?' pre':''}" data-s="${s.k}" data-b="${i}" aria-label="${s.k} orbitali ${i+1}"${st.done?' disabled':''}>${arrows(b)}</button>`).join('')}</div></div>`).join('');
+    $('#tu').classList.toggle('on',st.sp===1);$('#td').classList.toggle('on',st.sp===-1);
+    const c=boxCfg(st.box),n=total(st.box);
+    $('#facts').innerHTML=`<div class="rr"><span>Elektron sayısı</span><b>${n}${n?` · nötr ${elx(n)}`:''}</b></div>`+
+      `<div class="rr"><span>Dizilim</span><b>${n?fmt(c):'—'}</b></div>`+
+      `<div class="rr"><span>Küresel simetri</span><b>${sphere(c)}</b></div>`+
+      (EXC[n]?`<div class="rr"><span>Not</span><b>${SYM[n]} atomunda gözlenen dizilim farklıdır: ${fmt(cfg(n).slice(-2))}</b></div>`:'');
+  };
+  draw();
+  $('#tu').onclick=()=>{st.sp=1;draw()};$('#td').onclick=()=>{st.sp=-1;draw()};
+  $('#un').onclick=()=>{if(st.done||!st.hist.length)return;const [kk,i]=st.hist.pop();st.box[kk][i].pop();$('#rule').className='';$('#rule').innerHTML='';draw()};
+  $('#clr').onclick=()=>{if(st.done)return;st.box=emptyBox();if(t.pre)fillBox(st.box,aufbau(t.pre));st.hist=[];$('#rule').className='';$('#rule').innerHTML='';draw()};
+  $('#lad').addEventListener('click',e=>{
+    const b=e.target.closest('.ob');if(!b||st.done)return;
+    const kk=b.dataset.s,i=+b.dataset.b,v=tryPlace(st.box,kk,i,st.sp),r=$('#rule');
+    if(v){r.className='fb bad';r.innerHTML=ruleMsg(v);shake(b);return}
+    st.box[kk][i].push(st.sp);st.hist.push([kk,i]);r.className='';r.innerHTML='';draw();
+  });
+  $('#chk').onclick=()=>{
+    if(st.done)return next(k);
+    const n=total(st.box),ok=n===t.Z&&check(st.box).length===0&&same(boxCfg(st.box),t.ans);
+    const f=firstTry(st,ok),fb=$('#fb');
+    if(ok){
+      st.done=true;draw();
+      fb.className='fb ok';fb.innerHTML=(f?'Doğru. ':'Şimdi oldu. ')+`${elx(t.Z)}: ${fmt(t.ans)}. ${t.ex}`;
+      ['tu','td','un','clr'].forEach(id=>$('#'+id).disabled=true);
+      $('#chk').textContent=st.i+1<N[k]?'Sıradaki görev':'Bölüm özeti';
+    }else{
+      fb.className='fb tip';
+      fb.textContent=n<t.Z?`${t.Z} elektron yerleştirmelisin. ${t.Z-n} elektron daha ekle.`:n>t.Z?`${n-t.Z} elektron fazla. “Geri al” ile çıkar.`:'Şemayı kurallara göre yeniden kur.';
+      shake($('#lad'));
+    }
+  };
+}
+
+/* ---------- 2. Dizilim yaz ---------- */
+function vDiz(){
+  const k='diz',st=S[k];if(st.i>=N[k])return summary(k);
+  const t=TZ[st.i];
+  if(!st.terms){st.terms=[];st.pend=null;st.done=false}
+  view.innerHTML=`<div class="grid2"><div class="card">${head(k)}<p class="q">${t.qt}</p><div id="sch"></div>${t.note?`<div class="info" style="margin:12px 0 0">${t.note}</div>`:''}</div>
+   <div class="card"><div class="lab2" style="margin-top:0">Yazdığın dizilim</div><div class="bld" id="bld"></div>
+    <div class="lab2">1 · Alt kabuk seç</div><div class="opts4">${SUBS.map(s=>`<button class="chip sub" data-k="${s.k}">${s.k}</button>`).join('')}</div>
+    <div class="lab2">2 · Elektron sayısını (üs) seç</div><div class="opts5">${Array.from({length:10},(_,j)=>`<button class="chip ex" data-e="${j+1}">${j+1}</button>`).join('')}</div>
+    <div class="tools t2"><button class="tool" id="un">Geri al</button><button class="tool" id="clr">Temizle</button></div>
+    <button class="btn" id="chk">Kontrol et</button><div id="fb"></div></div></div>`;
+  const draw=()=>{
+    $('#sch').innerHTML=t.show||st.done?scheme(fillBox(emptyBox(),t.ans)):'<div class="ph">Bu görevde şema yok. Dizilimi kendin kur.</div>';
+    $('#bld').innerHTML=st.terms.length||st.pend?fmt(st.terms)+(st.pend?` <span class="pend">${st.pend}<sup>?</sup></span>`:''):'<span class="hint">Alt kabuk ve üs seçerek yaz</span>';
+    view.querySelectorAll('.sub').forEach(b=>{b.classList.toggle('on',b.dataset.k===st.pend);b.disabled=st.done});
+    view.querySelectorAll('.ex').forEach(b=>b.disabled=st.done||!st.pend||+b.dataset.e>SUB[st.pend].cap);
+  };
+  draw();
+  view.querySelectorAll('.sub').forEach(b=>b.onclick=()=>{st.pend=b.dataset.k;draw()});
+  view.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{if(!st.pend)return;st.terms.push([st.pend,+b.dataset.e]);st.pend=null;draw()});
+  $('#un').onclick=()=>{if(st.done)return;if(st.pend)st.pend=null;else st.terms.pop();draw()};
+  $('#clr').onclick=()=>{if(st.done)return;st.terms=[];st.pend=null;draw()};
+  $('#chk').onclick=()=>{
+    if(st.done)return next(k);
+    const fb=$('#fb');
+    if(st.pend){fb.className='fb tip';fb.textContent=`${st.pend} için üssü (elektron sayısını) seç.`;return}
+    if(!st.terms.length){fb.className='fb tip';fb.textContent='Önce dizilimi yaz.';return}
+    const ok=same(st.terms,t.ans),f=firstTry(st,ok);
+    if(ok){
+      st.done=true;draw();
+      fb.className='fb ok';fb.innerHTML=(f?'Doğru. ':'Şimdi oldu. ')+`${elx(t.Z,t.q)}: ${fmt(t.ans)}`+(t.q?` (${t.e} elektron; nötr atom gibi yazılır)`:'')+'.';
+      ['un','clr'].forEach(id=>$('#'+id).disabled=true);
+      $('#chk').textContent=st.i+1<N[k]?'Sıradaki görev':'Bölüm özeti';
+    }else{
+      const sum=st.terms.reduce((a,[,n])=>a+n,0),idx=st.terms.map(([kk])=>SIRA_I[kk]);
+      const ordered=idx.every((x,j)=>x===j);
+      fb.className='fb tip';
+      fb.innerHTML=sum!==t.e?`Üslerin toplamı elektron sayısını verir. Sen ${sum} yazdın; ${elx(t.Z,t.q)} için ${t.e} olmalı.`
+        :!ordered?'Alt kabukları enerji sırasıyla, atlamadan yaz: 1s 2s 2p 3s 3p 4s 3d 4p.'
+        :EXC[t.Z]&&!t.q&&same(st.terms,aufbau(t.Z))?'Bu, beklenen dizilim. Şemaya bak: 4s ve 3d’de kaç elektron var?'
+        :'Sıra doğru ama bazı üsler yanlış. Her alt kabukta kaç elektron var? (s en fazla 2, p en fazla 6, d en fazla 10)';
+      shake($('#bld'));
+    }
+  };
+}
+const SIRA_I=Object.fromEntries(SUBS.map((s,i)=>[s.k,i]));
+
+/* ---------- 3. Yer bul ---------- */
+function PT(el,sel,hit){
+  const W=360,x0=22,cw=(W-x0-2)/18,y0=34,ch=30;
+  const cx=c=>x0+(c-.5)*cw,has=(p,c)=>p===1?c===1||c===18:p<=3?c<=2||c>=13:true;
+  const lab=c=>c<=2?c+'A':c>=13?(c-10)+'A':c<=7?c+'B':c===11?'1B':c===12?'2B':'';
+  let h='';
+  for(let c=1;c<=18;c++)if(lab(c))h+=`<text x="${cx(c)}" y="${y0-8}" font-size="8.5" font-weight="700" fill="#5D6B85" text-anchor="middle">${lab(c)}</text>`;
+  h+=`<text x="${cx(9)}" y="${y0-15}" font-size="8.5" font-weight="700" fill="#5D6B85" text-anchor="middle">8B</text><path d="M${cx(8)-cw/2+2} ${y0-6}V${y0-11}H${cx(10)+cw/2-2}V${y0-6}" fill="none" stroke="#9AA5BC"/>`;
+  const sc=sel.g?gcols(sel.g):[];
+  for(let p=1;p<=4;p++){
+    h+=`<text x="9" y="${y0+(p-.5)*ch+4}" font-size="11" font-weight="700" fill="#5D6B85" text-anchor="middle">${p}</text>`;
+    for(let c=1;c<=18;c++){if(!has(p,c))continue;
+      const H=hit&&hit.per===p&&hit.col===c,r=sel.p===p,cc=sc.includes(c);
+      const fill=H?ACC:r&&cc?'#F4B08C':r||cc?'#FCEBE2':'#fff';
+      h+=`<rect x="${x0+(c-1)*cw+1}" y="${y0+(p-1)*ch+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${fill}" stroke="${H?ACC:'#D5DCEB'}"/>`;
+      if(H)h+=`<text x="${cx(c)}" y="${y0+(p-.5)*ch+4}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${SYM[hit.Z]}</text>`;
+    }
+  }
+  h+=`<text x="${x0}" y="${y0+4*ch+14}" font-size="9" fill="#5D6B85">Periyot (satır) · Grup (sütun)</text>`;
+  el.innerHTML=h;
+}
+function vYer(){
+  const k='yer',st=S[k];if(st.i>=N[k])return summary(k);
+  const t=TY[st.i],c=cfg(t.Z);
+  if(st.p===undefined){st.p=null;st.g=null;st.done=false}
+  view.innerHTML=`<div class="grid2"><div class="card">${head(k)}<p class="q">Elektron dizilimi verilen element periyodik tabloda nerede? Periyodu ve grubu seç.</p>
+    <div class="dz"><span class="el">${elx(t.Z)}</span>: ${fmt(c)}</div>
+    <svg id="pt" class="pt" viewBox="0 0 360 168" role="img" aria-label="Periyodik tablo iskeleti"></svg></div>
+   <div class="card"><div class="lab2" style="margin-top:0">Periyot</div><div class="opts4">${[1,2,3,4].map(p=>`<button class="chip per" data-p="${p}">${p}</button>`).join('')}</div>
+    <div class="lab2">A grupları</div><div class="opts4">${GA.map(g=>`<button class="chip grp" data-g="${g}">${g}</button>`).join('')}</div>
+    <div class="lab2">B grupları</div><div class="opts4">${GB.map(g=>`<button class="chip grp" data-g="${g}">${g}</button>`).join('')}</div>
+    <button class="btn" id="chk">Kontrol et</button><div id="fb"></div></div></div>`;
+  const draw=()=>{
+    PT($('#pt'),{p:st.p,g:st.g},st.done?{per:t.ans.per,col:t.ans.col,Z:t.Z}:null);
+    view.querySelectorAll('.per').forEach(b=>{b.classList.toggle('on',+b.dataset.p===st.p);b.disabled=st.done});
+    view.querySelectorAll('.grp').forEach(b=>{b.classList.toggle('on',b.dataset.g===st.g);b.disabled=st.done});
+  };
+  draw();
+  view.querySelectorAll('.per').forEach(b=>b.onclick=()=>{st.p=+b.dataset.p;draw()});
+  view.querySelectorAll('.grp').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;draw()});
+  $('#chk').onclick=()=>{
+    if(st.done)return next(k);
+    const fb=$('#fb'),a=t.ans;
+    if(!st.p||!st.g){fb.className='fb tip';fb.textContent='Hem periyodu hem grubu seç.';return}
+    const ok=st.p===a.per&&st.g===a.grp,f=firstTry(st,ok);
+    const lastN=c.filter(([kk])=>+kk[0]===a.per);
+    const why=`En yüksek temel enerji düzeyi ${a.per} → ${a.per}. periyot. Dizilim ${a.t} orbitali ile bitiyor → ${a.t==='d'?'B':'A'} grubu. `+
+      (a.t==='d'?`${a.per}s + ${a.per-1}d elektronları: ${c.filter(([kk])=>kk===a.per+'s'||kk===(a.per-1)+'d').map(x=>x[1]).join(' + ')} = ${a.v} → ${a.grp}.`
+        :`${a.per}. düzeydeki elektronlar: ${lastN.map(x=>x[1]).join(' + ')} = ${a.v} → ${a.grp}.`);
+    if(ok){
+      st.done=true;draw();
+      fb.className='fb ok';fb.innerHTML=(f?'Doğru. ':'Şimdi oldu. ')+why;
+      $('#chk').textContent=st.i+1<N[k]?'Sıradaki görev':'Bölüm özeti';
+    }else{
+      const typ=st.g[st.g.length-1],wantT=a.t==='d'?'B':'A';
+      fb.className='fb tip';
+      fb.textContent=st.p!==a.per?'Periyot: dizilimdeki en yüksek temel enerji düzeyi kaç?'
+        :typ!==wantT?'Dizilim hangi orbital türüyle bitiyor? s ya da p ise A grubu, d ise B grubu.'
+        :wantT==='A'?'A grubunda grup numarası, en yüksek temel enerji düzeyindeki toplam elektron sayısıdır.'
+        :'B grubunda son s ve d orbitallerindeki elektronları topla. Toplam 8, 9 ya da 10 ise 8B; 11 ise 1B; 12 ise 2B.';
+      shake($('#pt'));
+    }
+  };
+}
+
+/* ---------- 4. Hatayı bul ---------- */
+function vHat(){
+  const k='hat',st=S[k];if(st.i>=N[k])return summary(k);
+  const t=TH[st.i];
+  view.innerHTML=`<div class="grid2"><div class="card"><div class="dz" style="margin-bottom:4px"><span class="el">${elx(t.Z)}</span>: ${t.core?`[${SYM[t.core]}] `+fmt(boxCfg(t.st).filter(([kk])=>!aufbau(t.core).some(x=>x[0]===kk))):fmt(boxCfg(t.st))}</div>
+    <div id="sch">${scheme(t.st,t.core)}</div>${t.core?`<p class="muted" style="text-align:center;margin:8px 0 0">[${SYM[t.core]}]: ilk ${t.core} elektron, ${elx(t.core)} ile aynı dizilim.</p>`:''}</div>
+   <div class="card">${head(k)}<p class="q">Bu orbital şeması hangi kurala uymuyor?</p>
+    <div class="opts col">${OPT.map((o,j)=>`<button class="chip" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div></div></div>`;
+  view.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.j,ok=j===t.c;
+    st.res.push(ok);award(ok);
+    view.querySelectorAll('.chip').forEach((c,i)=>{c.disabled=true;if(i===t.c)c.classList.add('ok');else if(i===j)c.classList.add('no')});
+    const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=(ok?'Doğru. ':'Doğru cevap: <b>'+OPT[t.c]+'</b>. ')+hatEx(t);
+    const n=document.createElement('button');n.className='btn';n.id='nx';n.textContent=st.i+1<N[k]?'Sıradaki görev':'Bölüm özeti';n.onclick=()=>next(k);
+    fb.after(n);
+  });
+}
+
+function render(){({dol:vDol,diz:vDiz,yer:vYer,hat:vHat})[cur]()}
+$('#seg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cur=b.dataset.k;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render();
+});
+render();
+</script>
+</body>
+</html>

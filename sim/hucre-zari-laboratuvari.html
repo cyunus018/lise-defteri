@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hücre Zarı Laboratuvarı</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#1E7F55;--acc-soft:#E4F3EC;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap}
+.badge small{font-weight:600;font-size:11px;color:var(--ink2)}
+.badge.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#E9EDF6;border-radius:14px;padding:3px;margin:12px 0 14px}
+.seg button{border:0;background:transparent;padding:10px 2px;border-radius:11px;font:600 13px var(--ff);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s;min-height:44px}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(27,42,74,.12)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(27,42,74,.05),0 4px 14px rgba(27,42,74,.04);border:1px solid var(--line);margin-bottom:12px}
+.grid2{display:block}
+.muted{color:var(--ink2);font-size:13px;line-height:1.45}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font:700 16px var(--ff);min-height:48px;cursor:pointer;width:100%;transition:transform .15s,opacity .2s;margin-top:12px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:10px 0 6px}
+.row2 .btn{margin-top:0}
+.plot{width:100%;max-width:440px;display:block;margin:0 auto;touch-action:pan-y}
+canvas.plot{border-radius:12px;border:1px solid var(--line)}
+.tk{font:600 10px var(--ff);fill:#5D6B85}
+.lb{font:700 11px var(--ff)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.lr{display:flex;justify-content:space-between;align-items:baseline;max-width:440px;margin:0 auto 6px;font-size:13px;color:var(--ink2);font-weight:600}
+.lr b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB}
+.dots i.cur{background:var(--acc)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.tn{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.4px}
+.q{font-size:16px;font-weight:650;line-height:1.4;margin:4px 0 12px}
+.ctrl{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-bottom:10px}
+.ctrl .lab{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);font-weight:600}
+.ctrl .lab b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.ctrl button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 20px var(--ff);color:var(--acc);cursor:pointer}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);touch-action:pan-y}
+.facts{border-top:1px solid var(--line);margin-top:4px}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rr:last-child{border:0}
+.rr span{color:var(--ink2);flex:0 0 auto}
+.rr b{font-variant-numeric:tabular-nums;text-align:right}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opts.col{grid-template-columns:1fr}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;font:650 15px var(--ff);color:var(--ink);cursor:pointer;min-height:48px;transition:border-color .2s,background .2s}
+.chip:disabled{cursor:default;opacity:.55}
+.chip.ok{border-color:var(--ok);background:#E6F6EC;color:#14653A;opacity:1}
+.chip.no{border-color:var(--bad);background:#FBEAEA;color:#9B2C2C;opacity:1}
+.tg{margin-bottom:10px}
+.tg .chip{font-size:14px;min-height:44px}
+.tg .chip.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.fb{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#E6F6EC;color:#14653A}
+.fb.bad{background:#FBEAEA;color:#9B2C2C}
+.fb.tip{background:#FFF6D6;color:#6B5200}
+.info{background:var(--acc-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#14573A;margin-bottom:12px}
+.stmt{background:var(--acc-soft);border-radius:14px;padding:14px;font-size:16px;font-weight:650;line-height:1.4;margin:4px 0 12px;color:#14573A}
+.cols{display:grid;gap:8px}
+.colb{border:1.5px dashed var(--line);border-radius:14px;padding:10px;min-height:64px}
+.colh{font-size:13px;font-weight:750;color:var(--acc);margin-bottom:6px}
+.pc{background:#F3F8F5;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.35;margin-top:6px}
+.pc.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.sum{text-align:center;max-width:460px;margin:0 auto}
+.sum .big{font-size:44px;font-weight:800;color:var(--acc);letter-spacing:-1px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf i{position:absolute;left:50%;top:38%;width:10px;height:10px;border-radius:3px;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:tst 1.4s forwards;white-space:nowrap}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(min-width:700px){.seg button{font-size:15px}.cols{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>Hücre Zarı Laboratuvarı</h1><div class="sub">Hücre zarından madde geçişleri</div></div>
+  <div class="badge" id="badge" aria-label="Puan"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="#F5B700"/></svg><b id="sc">0</b><small id="stk"></small></div>
+ </header>
+ <nav class="seg" id="seg">
+  <button data-k="dif" class="on">Difüzyon</button>
+  <button data-k="oz">Ozmoz</button>
+  <button data-k="yol">Hangi yolla?</button>
+  <button data-k="kar">Karşılaştır</button>
+ </nav>
+ <main id="view"></main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const ACC='#1E7F55',OK='#1E9E5A',BAD='#D64545',WAT='#3D8BE0',SOL='#C2410C',MOL='#2B55C9',LIP='#F5B700';
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const F=n=>(Math.round(n*100)/100).toString().replace('.',',').replace('-','−');
+// tohumlanabilir rastgele sayı üreteci (yalnızca animasyon için; görev cevapları buna bağlı değil)
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- puan ---------- */
+let score=0,streak=0;
+function award(ok){
+  if(ok){score+=10;streak++;burst();if(streak%3===0){score+=5;toast('3 doğru üst üste! +5')}}
+  else streak=0;
+  $('#sc').textContent=score;
+  $('#stk').textContent=streak>1?streak+' seri':'';
+  const b=$('#badge');b.classList.remove('bump');void b.offsetWidth;if(ok)b.classList.add('bump');
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function burst(){
+  if(RM)return;
+  const c=document.createElement('div');c.className='conf';
+  const cols=[ACC,'#F5B700',OK,'#7CC4A0'];
+  for(let i=0;i<14;i++){const e=document.createElement('i');const an=Math.PI*2*i/14;
+    e.style.background=cols[i%4];e.style.setProperty('--dx',Math.cos(an)*(90+i%3*30)+'px');e.style.setProperty('--dy',Math.sin(an)*(90+i%3*30)+'px');e.style.setProperty('--r',(i*47)+'deg');c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1050);
+}
+
+/* =====================================================================
+   1. DİFÜZYON — zarın iki yanında rastgele hareket eden tanecikler
+   Tanecikler zara çarptığında belli bir olasılıkla geçer. Net akış
+   kendiliğinden çok yoğun taraftan az yoğun tarafa olur; denge kurulunca
+   tanecikler hareket etmeyi ve zardan geçmeyi sürdürür, net geçiş sıfırlanır.
+   ===================================================================== */
+const DW=340,DH=200,MX=170,PASS=.6,SPD=2.2;
+const D={p:[],run:false,lr:0,rl:0,rand:rng(1),ema:0,hide:false};
+function dSet(L,R){
+  D.rand=rng(1000+L*41+R);D.p=[];D.lr=D.rl=0;D.run=false;D.ema=L-R;
+  for(let i=0;i<L+R;i++){const lf=i<L;D.p.push({x:lf?8+D.rand()*(MX-16):MX+8+D.rand()*(MX-16),y:8+D.rand()*(DH-16),a:D.rand()*6.2832})}
+}
+function dStep(){
+  const r=D.rand;
+  for(const q of D.p){
+    q.a+=(r()-.5)*.7;
+    let nx=q.x+Math.cos(q.a)*SPD,ny=q.y+Math.sin(q.a)*SPD;
+    if(nx<5){nx=10-nx;q.a=Math.PI-q.a}else if(nx>DW-5){nx=2*(DW-5)-nx;q.a=Math.PI-q.a}
+    if(ny<5){ny=10-ny;q.a=-q.a}else if(ny>DH-5){ny=2*(DH-5)-ny;q.a=-q.a}
+    if((q.x<MX)!==(nx<MX)){
+      if(r()<PASS){if(q.x<MX)D.lr++;else D.rl++}
+      else{nx=2*MX-nx;q.a=Math.PI-q.a}
+    }
+    q.x=nx;q.y=ny;
+  }
+  const c=dCount();D.ema+=(c[0]-c[1]-D.ema)*.01;
+}
+function dCount(){let l=0;for(const q of D.p)if(q.x<MX)l++;return[l,D.p.length-l]}
+function dState(){
+  const [l,r]=dCount(),n=l+r;
+  if(n===0)return'Hiç tanecik yok';
+  if(!D.run&&D.lr+D.rl===0)return'Başlat’a bas';
+  const th=Math.max(3,Math.round(2*Math.sqrt(n)));
+  if(l===0||r===0)return l>r?'Net geçiş soldan sağa':'Net geçiş sağdan sola';
+  return D.ema>th?'Net geçiş soldan sağa':D.ema<-th?'Net geçiş sağdan sola':'Denge: iki yöne de geçiş sürüyor, net geçiş yok';
+}
+let dCv=null;
+function dDraw(){
+  if(!dCv||!dCv.isConnected)return;
+  const x=dCv.getContext('2d');x.setTransform(2,0,0,2,0,0);
+  x.fillStyle='#F3F8F5';x.fillRect(0,0,DW,DH);
+  x.strokeStyle='#D9A300';x.lineWidth=1.1;
+  for(let y=5;y<DH;y+=9){x.beginPath();x.moveTo(MX-4,y);x.lineTo(MX-.5,y);x.moveTo(MX+.5,y);x.lineTo(MX+4,y);x.stroke()}
+  x.fillStyle=LIP;
+  for(let y=5;y<DH;y+=9){x.beginPath();x.arc(MX-6,y,3,0,6.2832);x.fill();x.beginPath();x.arc(MX+6,y,3,0,6.2832);x.fill()}
+  x.fillStyle=ACC;
+  for(const q of D.p){x.beginPath();x.arc(q.x,q.y,4,0,6.2832);x.fill()}
+}
+function dStats(){
+  if(!$('#cl'))return;
+  const [l,r]=dCount();
+  $('#cl').textContent=l;$('#cr').textContent=r;
+  $('#clr').textContent=D.hide?'?':D.lr;$('#crl').textContent=D.hide?'?':D.rl;
+  $('#cst').textContent=D.hide?'Cevaplayınca görünür':dState();
+}
+// test için: simülasyonu ekrandan bağımsız adım adım çalıştırma
+window.__dif={set:(L,R)=>dSet(L,R),step:n=>{for(let i=0;i<n;i++)dStep()},
+  count:()=>{const c=dCount();return{L:c[0],R:c[1],lr:D.lr,rl:D.rl}},
+  avgL:n=>{let s=0;for(let i=0;i<n;i++){dStep();s+=dCount()[0]}return s/n}};
+
+const dir=t=>t.L>t.R?'Soldan sağa':t.L<t.R?'Sağdan sola':'Net geçiş olmaz';
+const DO=['Soldan sağa','Sağdan sola','Net geçiş olmaz'];
+const DT=[
+ {L:30,R:6,col:1,hide:1,q:'Solda 30, sağda 6 tanecik var. Başlat’a bas ve izle. Net geçiş hangi yöne olur?',o:DO,ans:dir,
+  ex:t=>`Tanecikler her iki yöne de geçer ama çok yoğun olan soldan geçen daha fazladır. Net hareket çok yoğun ortamdan az yoğun ortama doğrudur.`},
+ {L:8,R:32,col:1,hide:1,q:'Şimdi solda 8, sağda 32 tanecik var. Net geçiş hangi yöne olur?',o:DO,ans:dir,
+  ex:t=>`Bu kez çok yoğun taraf sağ (${t.R} tanecik). Net geçiş sağdan sola, az yoğun tarafa doğrudur.`},
+ {L:20,R:20,col:1,hide:1,q:'İki tarafta da 20 tanecik var. Başlat’a bas. Net geçiş hangi yöne olur?',o:DO,ans:dir,
+  ex:'Derişimler eşit. Tanecikler zardan geçmeye devam eder ama iki yöne geçen sayılar birbirini dengeler; net geçiş olmaz.'},
+ {L:20,R:20,col:1,q:'Derişimler eşitken tanecikler ne yapar? Geçen tanecik sayaçlarına bak.',o:['Hareket etmeyi bırakır','Zardan iki yöne de geçmeye devam eder; net geçiş olmaz','Hepsi bir tarafta toplanır'],
+  ans:()=>'Zardan iki yöne de geçmeye devam eder; net geçiş olmaz',
+  ex:'Denge, hareketin durması değildir. Sayaçlar artmaya devam eder; yalnızca soldan sağa ve sağdan sola geçenler yaklaşık eşittir.'},
+ {L:36,R:4,q:'Solda 36, sağda 4 tanecikle başla. Denge kurulunca her tarafta yaklaşık kaç tanecik olur?',o:['4','20','32','36'],ans:t=>F((t.L+t.R)/2),
+  ex:t=>`Toplam ${t.L+t.R} tanecik var. Denge kurulunca iki taraf yaklaşık eşit olur: ${F((t.L+t.R)/2)} ve ${F((t.L+t.R)/2)}. Sayı tam sabit durmaz, bunun çevresinde küçük oynamalar olur.`},
+ {L:36,R:4,col:1,q:'Bu geçiş için hücrenin enerji (ATP) harcaması gerekir mi?',o:['Gerekir','Gerekmez'],ans:()=>'Gerekmez',
+  ex:'Tanecikler derişim farkı nedeniyle kendiliğinden yayılır. Basit difüzyon pasif taşımadır; ATP harcanmaz ve cansız ortamlarda da görülür.'}
+];
+
+/* =====================================================================
+   2. OZMOZ — farklı derişimdeki ortamlara konan bitki ve hayvan hücresi
+   ===================================================================== */
+const IC=5; // hücre içi derişim (karşılaştırma için seçilmiş model değeri)
+const ton=e=>e<IC?'Hipotonik':e>IC?'Hipertonik':'İzotonik';
+const wdir=e=>e<IC?'Ortamdan hücre içine':e>IC?'Hücreden ortama':'Net su geçişi olmaz';
+function eff(tp,e,prev){
+  if(e>IC)return tp==='bitki'?'Plazmoliz':'Büzüşme';
+  if(e<IC)return tp==='bitki'?(prev==='Plazmoliz'?'Deplazmoliz':'Turgor'):(e===0?'Şişme ve patlama':'Şişme');
+  return'Normal';
+}
+const EFT={Plazmoliz:'Plazmoliz: su kaybeder, büzüşür',Deplazmoliz:'Deplazmoliz: su alıp eski hâline döner',
+  Turgor:'Turgor: su alıp şişer, çepere basınç yapar','Büzüşme':'Su kaybeder, büzüşür','Şişme':'Su alır, şişer',
+  'Şişme ve patlama':'Su alır, şişer ve patlar',Normal:'Normal görünüm'};
+const vT=(tp,e)=>e>IC?1-.07*(e-IC):e<IC?(tp==='bitki'?1.045:1+.05*(IC-e)):1;
+const Z={type:'bitki',env:IC,v:1,target:1,prevS:'Normal',eff:'Normal',settled:true,parts:[],tok:0,fr:0};
+function ozInstant(tp,e){Z.type=tp;Z.env=e;Z.v=Z.target=vT(tp,e);Z.eff=eff(tp,e,'Normal');Z.prevS=Z.eff;Z.settled=true;Z.parts=[];Z.dead=tp==='hayvan'&&e===0}
+function ozSet(e){
+  Z.env=e;
+  const r=$('#env');if(r){r.value=e;$('#envv').textContent=F(e)}
+  if(Z.dead){ozDrawCell();ozFacts();return} // patlamış hücre eski hâline dönmez
+  Z.target=vT(Z.type,e);Z.eff=eff(Z.type,e,Z.prevS);Z.settled=Math.abs(Z.target-Z.v)<.004;
+  if(Z.settled)Z.prevS=Z.eff==='Deplazmoliz'?'Turgor':Z.eff;
+  ozDrawCell();ozFacts();
+}
+function ozSettle(){Z.v=Z.target;Z.settled=true;Z.prevS=Z.eff==='Deplazmoliz'?'Turgor':Z.eff;if(Z.type==='hayvan'&&Z.env===0)Z.dead=true;ozDrawCell();ozFacts()}
+function ozType(tp){
+  Z.type=tp;Z.v=1;Z.prevS='Normal';Z.parts=[];Z.dead=false;
+  view.querySelectorAll('.tg .chip').forEach(c=>c.classList.toggle('on',c.dataset.tp===tp));
+  ozSet(Z.env);
+}
+const isBurst=()=>!!Z.dead;
+const lab=(x,y,t,anc,col)=>{const w=t.length*5.6+10,x0=anc==='end'?x-w+5:anc==='middle'?x-w/2:x-5;return `<rect x="${x0.toFixed(1)}" y="${y-11}" width="${w.toFixed(1)}" height="15" rx="7" fill="#fff" opacity=".9"/><text x="${x}" y="${y}" class="lb" fill="${col||'#5D6B85'}" text-anchor="${anc||'start'}">${t}</text>`};
+const OPOS=(()=>{const r=rng(11),a=[];for(let i=0;i<130;i++)a.push([10+r()*320,24+r()*206]);return a})();
+const IPOS=(()=>{const r=rng(23),a=[];while(a.length<30){const x=r()*2-1,y=r()*2-1;if(x*x+y*y<.78&&Math.hypot(x-.35,y+.3)>.38)a.push([x,y])}return a})();
+const CX=170,CY=128;
+function ozGeom(){
+  if(Z.type==='bitki'){const s=Math.min(Z.v,1.045);return{w:204*s,h:144*s,s}}
+  return{r:62*Z.v,s:Z.v};
+}
+function ozDrawCell(){
+  const g=$('#ozc');if(!g)return;
+  let h=`<rect x="2" y="2" width="336" height="236" rx="14" fill="#EEF5FB" stroke="#D5E3F2"/><text x="12" y="18" class="tk">Ortam</text>`;
+  for(let i=0;i<Z.env*12;i++)h+=`<circle cx="${OPOS[i][0].toFixed(1)}" cy="${OPOS[i][1].toFixed(1)}" r="2.6" fill="${SOL}" opacity=".75"/>`;
+  const G=ozGeom();
+  if(Z.type==='bitki'){
+    const {w,h:hh,s}=G,x0=CX-w/2,y0=CY-hh/2;
+    h+=`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${(16*s).toFixed(1)}" fill="#E4F3EC" stroke="${ACC}" stroke-width="2"/>`;
+    h+=`<circle cx="${(CX+.35*w/2).toFixed(1)}" cy="${(CY-.3*hh/2).toFixed(1)}" r="${(13*s).toFixed(1)}" fill="#B9DCC8"/>`;
+    for(let i=0;i<20;i++)h+=`<circle cx="${(CX+IPOS[i][0]*w/2).toFixed(1)}" cy="${(CY+IPOS[i][1]*hh/2).toFixed(1)}" r="2.6" fill="${SOL}"/>`;
+    h+=`<rect x="59" y="54" width="222" height="148" rx="16" fill="none" stroke="${ACC}" stroke-width="7" opacity=".85"/>`;
+    h+=lab(62,47,'Hücre çeperi');
+    if(Z.v>1.02){
+      const ar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14573A" stroke-width="2" marker-end="url(#ah)"/>`;
+      h+=ar(CX-60,CY+40,CX-60,CY+64)+ar(CX+40,CY+40,CX+40,CY+64)+ar(CX-75,CY,CX-99,CY)+ar(CX+75,CY+5,CX+99,CY+5)+ar(CX-60,CY-35,CX-60,CY-62);
+      h+=lab(CX,224,'Oklar: turgor basıncı','middle','#14573A');
+    }
+  }else{
+    const {r}=G;
+    if(isBurst()){
+      h+=`<circle cx="${CX}" cy="${CY}" r="${r.toFixed(1)}" fill="#E4F3EC" opacity=".45" stroke="${ACC}" stroke-width="2" stroke-dasharray="16 14"/>`;
+      for(let i=0;i<9;i++){const p=IPOS[i];h+=`<circle cx="${(CX+p[0]*r*1.25).toFixed(1)}" cy="${(CY+p[1]*r*1.25).toFixed(1)}" r="2.6" fill="${SOL}"/>`}
+      h+=lab(CX,CY+4,'Hücre patladı','middle',BAD)+lab(CX,226,'Yeni hücre için “Hayvan hücresi”ne dokun','middle');
+    }else{
+      let path;
+      if(Z.v<.93){ // büzüşmüş hücre: kenarı kırışık
+        const n=72;path='M';
+        for(let i=0;i<=n;i++){const a=i/n*6.2832,rr=r*(1+.07*Math.sin(16*a));path+=(CX+rr*Math.cos(a)).toFixed(1)+' '+(CY+rr*Math.sin(a)).toFixed(1)+(i<n?' L':'Z')}
+        h+=`<path d="${path}" fill="#E4F3EC" stroke="${ACC}" stroke-width="2"/>`;
+      }else h+=`<circle cx="${CX}" cy="${CY}" r="${r.toFixed(1)}" fill="#E4F3EC" stroke="${ACC}" stroke-width="2"/>`;
+      h+=`<circle cx="${(CX+.35*r).toFixed(1)}" cy="${(CY-.3*r).toFixed(1)}" r="${(11*Z.v).toFixed(1)}" fill="#B9DCC8"/>`;
+      for(let i=0;i<9;i++)h+=`<circle cx="${(CX+IPOS[i][0]*r).toFixed(1)}" cy="${(CY+IPOS[i][1]*r).toFixed(1)}" r="2.6" fill="${SOL}"/>`;
+      h+=lab(CX,226,'Hayvan hücresi: hücre duvarı yok','middle');
+    }
+  }
+  g.innerHTML=h;
+}
+function ozWater(){
+  const g=$('#wat');if(!g)return;
+  if(RM){g.innerHTML='';return}
+  let rin=.05,rout=.05;
+  if(!Z.settled){if(Z.target>Z.v){rin=.16;rout=.03}else{rin=.03;rout=.16}}
+  if(!isBurst()){
+    if(Math.random()<rin)Z.parts.push({a:Math.random()*6.2832,t:0,inn:true});
+    if(Math.random()<rout)Z.parts.push({a:Math.random()*6.2832,t:0,inn:false});
+  }
+  const G=ozGeom();let h='';
+  Z.parts=Z.parts.filter(p=>(p.t+=1/55)<1);
+  for(const p of Z.parts){
+    const c=Math.cos(p.a),s=Math.sin(p.a);
+    const edge=Z.type==='bitki'?Math.min(G.w/2/Math.max(Math.abs(c),1e-3),G.h/2/Math.max(Math.abs(s),1e-3)):G.r;
+    const d=p.inn?26-48*p.t:-22+48*p.t;
+    const op=Math.min(1,4*Math.min(p.t,1-p.t));
+    h+=`<circle cx="${(CX+c*(edge+d)).toFixed(1)}" cy="${(CY+s*(edge+d)).toFixed(1)}" r="2.6" fill="${WAT}" opacity="${op.toFixed(2)}"/>`;
+  }
+  g.innerHTML=h;
+}
+function ozFacts(){
+  const f=$('#ozf');if(!f)return;
+  const t=OT[S.oz.i],hid=k=>t&&t.hide===k&&!S.oz.answered?'?':null;
+  const nd=isBurst()?'Hücre patladı':Z.settled?'Değişim bitti, net geçiş yok':Z.target>Z.v?'Ortamdan hücre içine':'Hücreden ortama';
+  let et=EFT[Z.eff];
+  if(Z.eff==='Normal'&&!Z.settled)et='Normal görünümüne dönüyor';
+  if(Z.eff==='Deplazmoliz'&&Z.settled)et+='; şimdi turgor durumunda';
+  const row=(a,b)=>`<div class="rr"><span>${a}</span><b>${b}</b></div>`;
+  f.innerHTML=row('Ortam / hücre içi derişim',`${Z.env} / ${IC}`)+row('Ortam hücreye göre',hid('ton')||ton(Z.env))+row('Net su hareketi',hid('dir')||nd)+row('Hücrede',hid('eff')||et);
+}
+function ozTick(){
+  Z.fr++;
+  if(!Z.settled){
+    Z.v+=(Z.target-Z.v)*.035;
+    if(Math.abs(Z.target-Z.v)<.004)ozSettle();
+    else{ozDrawCell();if(Z.fr%10===0)ozFacts()}
+  }
+  ozWater();
+}
+const OT=[
+ {k:'set',type:'hayvan',start:2,sol:5,q:'Hayvan hücresi için izotonik bir ortam ayarla, sonra Kontrol et’e bas.',
+  chk:z=>z.type==='hayvan'&&z.env===IC,
+  tip:z=>z.type!=='hayvan'?'Görev hayvan hücresi için. Önce “Hayvan hücresi”ni seç.':z.env<IC?'Bu ortam hipotonik: hücre su alıp şişiyor. İzotonik ortamın derişimi hücre içiyle aynıdır.':'Bu ortam hipertonik: hücre su kaybediyor. İzotonik ortamın derişimi hücre içiyle aynıdır.',
+  ok:'İzotonik ortamda hücreye net su geçişi olmaz. Damar yoluyla verilen %0,9’luk tuzlu su (fizyolojik serum) kan için izotoniktir.'},
+ {type:'bitki',env:8,hide:'ton',col:1,q:'Bitki hücresi derişimi 8 olan ortama kondu (hücre içi 5). Bu ortam hücreye göre nasıldır?',o:['Hipotonik','İzotonik','Hipertonik'],ans:t=>ton(t.env),
+  ex:'Ortamdaki çözünmüş madde derişimi hücre içinden fazla. Böyle çözeltilere hipertonik denir.'},
+ {type:'bitki',env:8,hide:'dir',col:1,q:'Aynı hücrede su net olarak hangi yöne hareket eder?',o:['Ortamdan hücre içine','Hücreden ortama','Net su geçişi olmaz'],ans:t=>wdir(t.env),
+  ex:'Su, çözünen maddenin az olduğu taraftan çok olduğu tarafa geçer. Çözünen madde dışarıda daha çok, bu yüzden su hücreden ortama çıkar.'},
+ {type:'bitki',env:8,hide:'eff',col:1,q:'Su kaybeden bu bitki hücresinde görülen olayın adı nedir?',o:['Plazmoliz','Deplazmoliz','Turgor'],ans:t=>eff('bitki',t.env,'Normal'),
+  ex:'Hipertonik ortamda su kaybedip büzüşmeye plazmoliz denir. Hücre çeperi yerinde kalır, içindeki kısım küçülür.'},
+ {type:'bitki',prev:8,env:0,hide:'eff',col:1,q:'Plazmolize uğramış bitki hücresi saf suya (derişim 0) kondu. Hücrede görülen olay hangisidir?',o:['Plazmoliz','Deplazmoliz','Net su geçişi olmaz'],ans:t=>eff('bitki',t.env,eff('bitki',t.prev,'Normal')),
+  ex:'Plazmolize uğramış hücre hipotonik ortamda su alıp eski hâline döner. Buna deplazmoliz denir. Su almaya devam eden hücre turgor durumuna geçer.'},
+ {k:'set',type:'hayvan',start:8,sol:2,q:'Hayvan hücresinin su alıp şişeceği bir ortam ayarla, sonra Kontrol et’e bas.',
+  chk:z=>z.type==='hayvan'&&z.env<IC,
+  tip:z=>z.type!=='hayvan'?'Görev hayvan hücresi için. Önce “Hayvan hücresi”ni seç.':z.env>IC?'Bu ortam hipertonik: hücre su kaybediyor. Ortam derişimini hücre içinden düşük yap.':'Bu ortam izotonik: net su geçişi yok. Ortam derişimini hücre içinden düşük yap.',
+  ok:'Ortam hipotonik: su hücreye girer, hücre şişer. Hayvan hücresinde hücre duvarı olmadığı için çok su alırsa patlayabilir. Saf suyu (0) da dene.'},
+ {type:'bitki',env:1,col:1,q:'Hipotonik ortamda hayvan hücresi patlayabilir. Aynı ortamdaki bitki hücresi neden patlamaz?',
+  o:['Bitki hücresine su girmez','Hücre çeperi (duvarı) şişen hücreye karşı koyar','Bitki hücresinde hücre zarı yoktur'],ans:()=>'Hücre çeperi (duvarı) şişen hücreye karşı koyar',
+  ex:'Su bitki hücresine de girer ve hücre şişer (turgor). Şişen kısım çepere içeriden turgor basıncı uygular; sağlam çeper hücrenin patlamasını önler.'}
+];
+
+/* =====================================================================
+   3. HANGİ YOLLA? — özelliklerden geçiş türünü bulma
+   size: k küçük / b büyük · dir: in hücre içine / out hücre dışına
+   grad: down çoktan aza / up azdan çoka / none önemsiz · prot: kanal / tasiyici / pompa
+   ===================================================================== */
+const YO=['Basit difüzyon','Kolaylaştırılmış difüzyon','Ozmoz','Aktif taşıma','Endositoz','Ekzositoz'];
+function classify(a){
+  if(a.size==='b')return a.dir==='in'?'Endositoz':'Ekzositoz';
+  if(a.atp)return'Aktif taşıma';
+  if(a.water)return'Ozmoz';
+  if(a.prot)return'Kolaylaştırılmış difüzyon';
+  return'Basit difüzyon';
+}
+function yex(a){
+  let s;
+  if(a.size==='b')s='Madde zardan ve kanal proteinlerinden geçemeyecek kadar büyük. '+(a.dir==='in'?'Zarın içe doğru oluşturduğu cep ile hücreye alınıyor':'Kesecik hücre zarıyla birleşip içeriğini dışarı bırakıyor')+'; ATP harcanır.';
+  else if(a.atp)s='Madde az yoğun taraftan çok yoğun tarafa, protein yapılı pompa ile ve ATP harcanarak taşınıyor.';
+  else if(a.water)s='Geçen madde su. Su, çözünen maddenin çok olduğu tarafa geçiyor; ATP harcanmıyor.';
+  else if(a.prot)s='Madde çok yoğundan az yoğuna geçiyor ama fosfolipit tabakasından kendi başına geçemiyor; '+(a.prot==='kanal'?'kanal':'taşıyıcı')+' protein kullanılıyor, ATP harcanmıyor.';
+  else s='Küçük madde, yardımcı protein ve ATP olmadan, çok yoğundan az yoğuna doğrudan zardan geçiyor.';
+  return s+' Bu: <b>'+classify(a)+'</b>.';
+}
+const YT=[
+ {size:'k',dir:'in',grad:'down',prot:null,atp:false,q:'Yağda çözünen A vitamini, çok yoğun olduğu hücre dışından hücre içine doğrudan fosfolipit tabakasından geçiyor. Enerji harcanmıyor.'},
+ {size:'k',dir:'out',grad:'up',prot:'pompa',atp:true,q:'Sinir hücresinde iyonlar protein yapılı bir pompa ile az yoğun taraftan çok yoğun tarafa taşınıyor. ATP harcanıyor.'},
+ {size:'k',dir:'in',grad:'down',prot:'tasiyici',atp:false,q:'Glikoz, taşıyıcı protein yardımıyla çok yoğun olduğu taraftan az yoğun olduğu tarafa geçiyor. ATP harcanmıyor.'},
+ {size:'b',dir:'in',grad:'none',prot:null,atp:true,q:'Amip, besinini hücre zarında içeri doğru oluşan bir cep ile sarıp hücre içine alıyor.'},
+ {size:'k',dir:'in',grad:'down',prot:'kanal',atp:false,water:true,q:'Su molekülleri kanal proteinlerinden geçerek çözünen madde derişiminin yüksek olduğu tarafa ilerliyor.'},
+ {size:'k',dir:'out',grad:'down',prot:'kanal',atp:false,q:'Potasyum iyonları, kanal proteininden geçerek çok yoğun olduğu taraftan az yoğun olduğu tarafa ilerliyor. Enerji harcanmıyor.'},
+ {size:'b',dir:'out',grad:'none',prot:null,atp:true,q:'Hücrede üretilen protein yapılı bir hormon, keseciğin hücre zarıyla birleşmesiyle hücre dışına salınıyor.'}
+];
+YT.forEach(t=>{t.o=YO;t.ans=classify;t.ex=yex;
+  // tutarlılık: küçük moleküllerde ATP ⇔ azdan çoka
+  if(t.size==='k'&&(t.atp!==(t.grad==='up')))console.error('Tutarsız kart: '+t.q)});
+function scene(a,seed){
+  const M=100,r=rng(seed*7+3);
+  let h=`<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6B85"/></marker></defs>`;
+  h+=`<rect x="0" y="0" width="340" height="${M}" fill="#EEF5FB"/><rect x="0" y="${M}" width="340" height="${100}" fill="#F3F8F5"/>`;
+  h+=`<text x="8" y="16" class="tk">Hücre dışı</text><text x="8" y="194" class="tk">Sitoplazma (hücre içi)</text>`;
+  const big=a.size==='b',gap=big||a.prot?[132,208]:null;
+  for(let x=6;x<340;x+=11){
+    if(gap&&x>gap[0]&&x<gap[1])continue;
+    h+=`<line x1="${x}" y1="${M-5}" x2="${x}" y2="${M+5}" stroke="#D9A300" stroke-width="1.2"/><circle cx="${x}" cy="${M-8}" r="4" fill="${LIP}"/><circle cx="${x}" cy="${M+8}" r="4" fill="${LIP}"/>`;
+  }
+  const top=[24,80],bot=[120,180],srcTop=a.dir==='in';
+  const src=srcTop?top:bot,dst=srcTop?bot:top;
+  const sy=(src[0]+src[1])/2,ey=(dst[0]+dst[1])/2;
+  const scatter=(n,band,col,rad)=>{let s='';for(let i=0;i<n;i++){let x=20+r()*290;if(x>120&&x<220)x+=x<170?-100:100;x=Math.min(320,Math.max(18,x));s+=`<circle cx="${x.toFixed(1)}" cy="${(band[0]+r()*(band[1]-band[0])).toFixed(1)}" r="${rad}" fill="${col}"/>`}return s};
+  let mover='',px=170;
+  if(big){
+    if(a.dir==='in'){
+      h+=`<path d="M128 ${M} C128 ${M+60} 212 ${M+60} 212 ${M}" fill="none" stroke="${LIP}" stroke-width="12"/><path d="M128 ${M} C128 ${M+60} 212 ${M+60} 212 ${M}" fill="none" stroke="#D9A300" stroke-width="1" stroke-dasharray="2 9"/>`;
+    }else{
+      h+=`<path d="M128 ${M} C140 ${M} 150 ${M+10} 152 ${M+14} M212 ${M} C200 ${M} 190 ${M+10} 188 ${M+14}" fill="none" stroke="${LIP}" stroke-width="12"/>`;
+      h+=`<circle cx="170" cy="${M+44}" r="24" fill="none" stroke="${LIP}" stroke-width="7"/>`;
+    }
+    mover=`<circle cx="0" cy="0" r="13" fill="${MOL}" opacity=".85">${RM?'':`<animateMotion dur="3s" repeatCount="indefinite" path="M170 ${a.dir==='in'?40:M+44} L170 ${a.dir==='in'?M+34:30}"/>`}</circle>`;
+    if(RM)mover=`<circle cx="170" cy="${a.dir==='in'?M+34:M+44}" r="13" fill="${MOL}" opacity=".85"/>`;
+  }else{
+    const many=8,few=3;
+    let ns=a.grad==='up'?few:many,nd=a.grad==='up'?many:few;
+    if(a.water){h+=scatter(2,src,SOL,3)+scatter(7,dst,SOL,3)}
+    const col=a.water?WAT:MOL;
+    h+=scatter(ns,src,col,4.5)+scatter(nd,dst,col,4.5);
+    if(a.prot==='kanal')h+=`<rect x="152" y="${M-18}" width="11" height="36" rx="4" fill="#5FA97F"/><rect x="177" y="${M-18}" width="11" height="36" rx="4" fill="#5FA97F"/>`;
+    else if(a.prot){h+=`<rect x="148" y="${M-20}" width="44" height="40" rx="16" fill="#5FA97F"/><rect x="164" y="${M-20}" width="12" height="40" fill="#E4F3EC" opacity=".7"/>`}
+    if(!a.prot)px=100;
+    mover=RM?`<circle cx="${px}" cy="${M}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="0" cy="0" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M${px} ${sy} L${px} ${ey}"/></circle>`;
+  }
+  if(a.atp){const ay=srcTop?M+40:M+40;h+=`<circle cx="${big?238:222}" cy="${ay}" r="15" fill="#FFF6D6" stroke="#F5B700" stroke-width="2"/><text x="${big?238:222}" y="${ay+3.5}" class="lb" fill="#6B5200" text-anchor="middle">ATP</text>`}
+  h+=`<line x1="322" y1="${sy}" x2="322" y2="${ey}" stroke="#5D6B85" stroke-width="2.5" marker-end="url(#ah2)"/>`;
+  return h+mover;
+}
+
+/* =====================================================================
+   4. KARŞILAŞTIR — özelliği doğru gruba yerleştirme
+   ===================================================================== */
+const COLS=[
+ {k:'pas',n:'Pasif taşıma',atp:false,grad:'down',size:'küçük',cansiz:true,pompa:false,yuzey:false,dengeDurur:true},
+ {k:'akt',n:'Aktif taşıma',atp:true,grad:'up',size:'küçük',cansiz:false,pompa:true,yuzey:false,dengeDurur:false},
+ {k:'kut',n:'Endositoz ve ekzositoz',atp:true,grad:'none',size:'büyük',cansiz:false,pompa:false,yuzey:true,dengeDurur:false}
+];
+const KT=[
+ {s:'Enerji (ATP) harcanmaz.',p:c=>!c.atp},
+ {s:'Maddeler az yoğun ortamdan çok yoğun ortama taşınır.',p:c=>c.grad==='up'},
+ {s:'Zardan ve kanal proteinlerinden geçemeyecek kadar büyük maddeler taşınır.',p:c=>c.size==='büyük'},
+ {s:'Derişimler eşitlenince net madde geçişi durur.',p:c=>c.dengeDurur},
+ {s:'Protein yapılı pompalar ATP enerjisiyle çalışır.',p:c=>c.pompa},
+ {s:'Taşıma sırasında hücre zarının yüzey alanı küçülür ya da büyür.',p:c=>c.yuzey},
+ {s:'Canlı ortamlarda olduğu gibi cansız ortamlarda da gerçekleşebilir.',p:c=>c.cansiz}
+];
+const KEX={pas:'Pasif taşımada (basit difüzyon, kolaylaştırılmış difüzyon, ozmoz) maddeler derişim farkıyla kendiliğinden geçer; ATP harcanmaz, derişimler eşitlenince net geçiş durur.',
+ akt:'Aktif taşımada protein yapılı pompalar ATP harcayarak küçük molekülleri az yoğundan çok yoğuna taşır; yalnızca canlı hücrelerde olur.',
+ kut:'Endositoz ve ekzositozda büyük maddeler zarın cep ya da kesecik oluşturmasıyla taşınır; ATP harcanır, zarın yüzeyi değişir, yön derişim farkına bağlı değildir.'};
+KT.forEach(t=>{t.col=1;t.o=COLS.map(c=>c.n);t.ans=t=>{const m=COLS.filter(c=>t.p(c));return m.length===1?m[0].n:'?'};
+  t.ex=t=>KEX[COLS.find(c=>c.n===t.ans(t)).k]});
+
+/* ---------- cevap doğrulaması (yükleme anında) ---------- */
+for(const t of [...DT,...OT.filter(t=>t.k!=='set'),...YT,...KT]){
+  const a=t.ans(t);t.c=t.o.indexOf(a);
+  if(t.o.filter(o=>o===a).length!==1)console.error('Cevap doğrulaması başarısız: '+(t.q||t.s));
+}
+for(const t of OT.filter(t=>t.k==='set')){
+  if(!t.chk({type:t.type,env:t.sol})||t.chk({type:t.type,env:t.start}))console.error('Ayar görevi doğrulaması başarısız: '+t.q);
+}
+window.__T={DT,OT,YT,KT,IC};
+
+/* ---------- ortak parçalar ---------- */
+const S={dif:{i:0,res:[]},oz:{i:0,res:[]},yol:{i:0,res:[]},kar:{i:0,res:[],placed:[]}};
+const N={dif:DT.length,oz:OT.length,yol:YT.length,kar:KT.length};
+let cur='dif';
+const dots=k=>'<div class="dots">'+Array.from({length:N[k]},(_,j)=>`<i class="${j<S[k].res.length?(S[k].res[j]?'ok':'no'):j===S[k].i?'cur':''}"></i>`).join('')+'</div>';
+const head=k=>dots(k)+`<div class="tn">Görev ${S[k].i+1} / ${N[k]}</div>`;
+function ctrl(id,lab,min,max,step,v){
+  return `<div class="ctrl"><div class="lab"><span>${lab}</span><b id="${id}v">${F(v)}</b></div><button data-d="-1" data-for="${id}" aria-label="${lab}: azalt">−</button><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${lab}"><button data-d="1" data-for="${id}" aria-label="${lab}: artır">+</button></div>`;
+}
+function bindCtrl(on){
+  view.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>on(r)));
+  view.querySelectorAll('.ctrl button').forEach(b=>b.addEventListener('click',()=>{
+    const r=$('#'+b.dataset.for);r.value=Math.min(+r.max,Math.max(+r.min,+r.value+b.dataset.d*r.step));on(r);
+  }));
+}
+const chipsHTML=t=>`<div class="opts${t.col?' col':''}">${t.o.map((o,j)=>`<button class="chip" data-j="${j}">${o}</button>`).join('')}</div>`;
+function nextBtn(k,after){const n=document.createElement('button');n.className='btn';n.id='nx';n.textContent=S[k].i+1<N[k]?'Sıradaki görev':'Bölüm özeti';n.onclick=()=>next(k);after.after(n)}
+function bindMC(k,t,onDone){
+  view.querySelectorAll('.chip[data-j]').forEach(b=>b.onclick=()=>{
+    const st=S[k],j=+b.dataset.j,ok=j===t.c;
+    st.res.push(ok);award(ok);st.answered=true;
+    view.querySelectorAll('.chip[data-j]').forEach((c,i)=>{c.disabled=true;if(i===t.c)c.classList.add('ok');else if(i===j)c.classList.add('no')});
+    const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=(ok?'Doğru. ':'Doğru cevap: <b>'+t.o[t.c]+'</b>. ')+(typeof t.ex==='function'?t.ex(t):t.ex);
+    if(onDone)onDone(ok);
+    nextBtn(k,fb);
+  });
+}
+function summary(k){
+  const st=S[k],ok=st.res.filter(Boolean).length;
+  view.innerHTML=`<div class="card sum"><div class="muted">İlk denemede doğru</div><div class="big">${ok} / ${N[k]}</div><p class="muted">${ok===N[k]?'Hepsi doğru. Bu bölüm tamam.':'Yanlış yaptığın görevleri bir kez daha dene; tanecikleri izleyerek düşün.'}</p><button class="btn ghost" id="again">Bölümü baştan başlat</button></div>`;
+  $('#again').onclick=()=>{S[k]={i:0,res:[],placed:[]};render()};
+}
+function next(k){S[k].i++;render()}
+
+/* ---------- görünümler ---------- */
+function vDif(){
+  const k='dif',st=S[k];dCv=null;D.run=false;
+  if(st.i>=N[k])return summary(k);
+  const t=DT[st.i];st.answered=false;D.hide=!!t.hide;
+  dSet(t.L,t.R);
+  view.innerHTML=`<div class="grid2"><div class="card">
+   <div class="lr"><span>Sol: <b id="cl">0</b></span><span>zar</span><span>Sağ: <b id="cr">0</b></span></div>
+   <canvas id="cv" class="plot" width="680" height="400" role="img" aria-label="Zarın iki yanında hareket eden tanecikler"></canvas>
+   <div class="row2"><button class="btn" id="go">Başlat</button><button class="btn ghost" id="rs">Sıfırla</button></div>
+   ${ctrl('L','Sol taraftaki tanecik',0,40,2,t.L)}${ctrl('R','Sağ taraftaki tanecik',0,40,2,t.R)}
+   <div class="facts"><div class="rr"><span>Soldan sağa geçen</span><b id="clr">0</b></div><div class="rr"><span>Sağdan sola geçen</span><b id="crl">0</b></div><div class="rr"><span>Durum</span><b id="cst"></b></div></div>
+  </div><div class="card">${head(k)}<p class="q">${t.q}</p>${chipsHTML(t)}<div id="fb"></div></div></div>`;
+  dCv=$('#cv');
+  const go=$('#go');
+  const reset=()=>{dSet(+$('#L').value,+$('#R').value);go.textContent='Başlat';dDraw();dStats()};
+  go.onclick=()=>{D.run=!D.run;go.textContent=D.run?'Durdur':'Devam et';dStats()};
+  $('#rs').onclick=reset;
+  bindCtrl(r=>{$('#'+r.id+'v').textContent=F(+r.value);reset()});
+  dDraw();dStats();
+  bindMC(k,t,()=>{D.hide=false;dStats()});
+}
+function vOz(){
+  const k='oz',st=S[k];
+  if(st.i>=N[k])return summary(k);
+  const t=OT[st.i],tok=++Z.tok;st.answered=false;
+  ozInstant(t.type,t.prev!==undefined?t.prev:t.k==='set'?t.start:t.env);
+  view.innerHTML=`<div class="grid2"><div class="card">
+   <div class="opts tg"><button class="chip${Z.type==='bitki'?' on':''}" data-tp="bitki">Bitki hücresi</button><button class="chip${Z.type==='hayvan'?' on':''}" data-tp="hayvan">Hayvan hücresi</button></div>
+   <svg id="oz" class="plot" viewBox="0 0 340 240" role="img" aria-label="Ortamdaki hücre"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14573A"/></marker></defs><g id="ozc"></g><g id="wat"></g></svg>
+   <div class="legend"><span><i style="background:${SOL}"></i>çözünen madde</span><span><i style="background:${WAT}"></i>su</span></div>
+   ${ctrl('env','Ortam derişimi',0,10,1,Z.env)}
+   <div class="facts" id="ozf"></div>
+   <p class="muted" style="margin:8px 0 0">Hücre içi derişim 5 alındı. Sayılar yalnızca karşılaştırma içindir.</p>
+  </div><div class="card">${head(k)}<p class="q">${t.q}</p>${t.k==='set'?'<button class="btn" id="chk">Kontrol et</button>':chipsHTML(t)}<div id="fb"></div></div></div>`;
+  view.querySelectorAll('.tg .chip').forEach(c=>c.onclick=()=>ozType(c.dataset.tp));
+  bindCtrl(r=>ozSet(+r.value));
+  ozDrawCell();ozFacts();
+  if(t.prev!==undefined)setTimeout(()=>{if(Z.tok===tok&&cur==='oz')ozSet(t.env)},900);
+  if(t.k==='set'){
+    let done=false;
+    $('#chk').onclick=()=>{
+      if(done)return next(k);
+      const ok=t.chk(Z),first=st.res.length===st.i;
+      if(first){st.res.push(ok);award(ok)}
+      const fb=$('#fb');
+      if(ok){done=true;st.answered=true;fb.className='fb ok';fb.textContent=(first?'Doğru. ':'Şimdi oldu. ')+t.ok;$('#chk').textContent=st.i+1<N[k]?'Sıradaki görev':'Bölüm özeti'}
+      else{fb.className='fb tip';fb.textContent=t.tip(Z);const g=$('#oz');g.classList.remove('shake');void g.getBoundingClientRect();g.classList.add('shake')}
+    };
+  }else bindMC(k,t,()=>ozFacts());
+}
+function vYol(){
+  const k='yol',st=S[k];
+  if(st.i>=N[k])return summary(k);
+  const t=YT[st.i];
+  view.innerHTML=`<div class="grid2"><div class="card"><svg class="plot" viewBox="0 0 340 200" role="img" aria-label="Hücre zarından geçiş">${scene(t,st.i)}</svg>
+   <div class="legend"><span><i style="background:${MOL}"></i>madde</span><span><i style="background:${WAT}"></i>su</span><span><i style="background:${SOL}"></i>çözünen madde</span><span><i style="background:#5FA97F;border-radius:3px"></i>zar proteini</span></div>
+   <p class="muted" style="margin:8px 0 0">Gri ok geçiş yönünü gösterir. Noktaların sayısı derişimi gösterir.</p></div>
+   <div class="card">${head(k)}<p class="q">${t.q}</p><p class="muted" style="margin:-4px 0 10px">Bu hangi geçiş türüdür?</p>${chipsHTML(t)}<div id="fb"></div></div></div>`;
+  bindMC(k,t);
+}
+function colsHTML(nw){
+  const pl=S.kar.placed;
+  return `<div class="cols">${COLS.map(c=>`<div class="colb"><div class="colh">${c.n}</div>${pl.filter(p=>p.c===c.k).map((p,i,a)=>`<div class="pc${nw&&p===pl[pl.length-1]?' new':''}">${p.s}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function vKar(){
+  const k='kar',st=S[k];if(!st.placed)st.placed=[];
+  if(st.i>=N[k])return summary(k);
+  const t=KT[st.i];
+  view.innerHTML=`<div class="grid2"><div class="card">${head(k)}<p class="muted" style="margin:6px 0 4px">Bu özellik hangi gruba ait?</p><div class="stmt">${t.s}</div>${chipsHTML(t)}<div id="fb"></div></div>
+   <div class="card"><div class="muted" style="margin-bottom:8px">Yerleştirdiğin özellikler</div><div id="cw">${colsHTML(false)}</div></div></div>`;
+  bindMC(k,t,()=>{const c=COLS[t.c];st.placed.push({s:t.s,c:c.k});$('#cw').innerHTML=colsHTML(true)});
+}
+
+function render(){({dif:vDif,oz:vOz,yol:vYol,kar:vKar})[cur]()}
+$('#seg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cur=b.dataset.k;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render();
+});
+
+/* ---------- animasyon döngüsü ---------- */
+let fr=0;
+function loop(){
+  fr++;
+  if(cur==='dif'&&dCv){
+    if(D.run)dStep();
+    if(!RM||fr%8===0)dDraw();
+    if(fr%6===0)dStats();
+  }else if(cur==='oz'&&$('#ozc'))ozTick();
+  requestAnimationFrame(loop);
+}
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
